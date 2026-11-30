@@ -197,7 +197,11 @@
       label.textContent = on ? 'Stick it back' : 'Peel the sticker';
       photo.setAttribute('aria-hidden', String(!on));
       draw.setAttribute('aria-hidden', String(on));
+      if (intro) { intro.classList.toggle('is-on', on); intro.inert = !on; }   // the intro card rides along with the peel
     }
+    var intro = document.querySelector('[data-intro]');
+    var introClose = document.querySelector('[data-intro-close]');
+    if (introClose) introClose.addEventListener('click', function () { if (peeled) { stickBack(); btn.focus(); } });
     function peelOff() {
       measure(); peelRoot.classList.add('is-peeling'); setPeeled(true);
       animateTo(OFF(), 650, easeInOut, function () { peelRoot.classList.remove('is-peeling'); });
