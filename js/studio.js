@@ -723,6 +723,58 @@
     target.focus({ preventScroll: true });
   }
 
+  /* ---- the 3D palette: tilts toward the pointer, turns to the chosen color, settles once ---- */
+  var palette = document.querySelector('.palette');
+  var tilt = palette && palette.querySelector('.palette-tilt');
+  var spin = palette && palette.querySelector('.palette-spin');
+  var finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+  function boardShown() { return spin && getComputedStyle(spin).position === 'absolute'; }   // the full board (not the phone grid)
+
+  if (tilt) {
+    palette.addEventListener('pointermove', function (e) {
+      if (e.pointerType !== 'mouse' || reduce.matches || !finePointer.matches || !boardShown()) return;
+      var r = palette.getBoundingClientRect();
+      var nx = (e.clientX - r.left) / r.width - .5, ny = (e.clientY - r.top) / r.height - .5;
+      // the side under the pointer dips away, as if the board were pressed there
+      tilt.style.setProperty('--ry', (nx * 10).toFixed(2) + 'deg');
+      tilt.style.setProperty('--rx', (-ny * 8).toFixed(2) + 'deg');
+    });
+    palette.addEventListener('pointerleave', function () {
+      tilt.style.removeProperty('--rx');
+      tilt.style.removeProperty('--ry');
+    });
+  }
+
+  // turn the board on its thumb hole so the chosen color swings toward the middle of the palette
+  function spinTo(a) {
+    if (!spin || !a.closest('.swatch') || !boardShown()) return null;
+    var r = palette.getBoundingClientRect(), b = a.querySelector('.blob').getBoundingClientRect();
+    var hx = r.left + r.width * .23, hy = r.top + r.height * .377;
+    var from = Math.atan2(b.top + b.height / 2 - hy, b.left + b.width / 2 - hx);
+    var to = Math.atan2(r.top + r.height / 2 - hy, r.left + r.width / 2 - hx);
+    var deg = (to - from) * 180 / Math.PI;
+    deg = Math.max(-28, Math.min(28, deg));
+    if (Math.abs(deg) < 6) deg = deg < 0 ? -6 : 6;   // always a visible turn
+    return spin.animate([{ transform: 'none' }, { transform: 'rotate(' + deg.toFixed(1) + 'deg) scale(1.03)' }],
+      { duration: 540, easing: 'cubic-bezier(0.77, 0, 0.175, 1)', fill: 'forwards' });
+  }
+
+  // set down on the table: the board drops in and rocks to rest, once, the first time it scrolls into view
+  if (palette && 'IntersectionObserver' in window) {
+    var settled = new IntersectionObserver(function (entries) {
+      if (!entries[0].isIntersecting) return;
+      settled.disconnect();
+      if (reduce.matches || !Element.prototype.animate) return;
+      palette.animate([
+        { transform: 'translateY(-26px) rotate(-3deg)', easing: 'cubic-bezier(0.23, 1, 0.32, 1)' },
+        { transform: 'translateY(3px) rotate(1deg)', offset: .55, easing: 'ease-in-out' },
+        { transform: 'translateY(0) rotate(-.4deg)', offset: .8, easing: 'ease-in-out' },
+        { transform: 'none' }
+      ], { duration: 820 });
+    }, { threshold: .3 });
+    settled.observe(palette);
+  }
+
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[data-sweep]');
     if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -740,8 +792,9 @@
     document.body.appendChild(el);
     busy = true;
     var ease = 'cubic-bezier(0.77, 0, 0.175, 1)';
-    function done() { el.remove(); busy = false; }
-    el.animate([{ transform: 'translateX(-180vw)' }, { transform: 'translateX(-40vw)' }], { duration: 380, easing: ease, fill: 'forwards' })
+    var spun = spinTo(a);
+    function done() { el.remove(); busy = false; if (spun) spun.cancel(); }
+    el.animate([{ transform: 'translateX(-180vw)' }, { transform: 'translateX(-40vw)' }], { duration: 380, delay: spun ? 170 : 0, easing: ease, fill: 'both' })
       .finished.then(function () {
         jump(hash);
         return el.animate([{ transform: 'translateX(-40vw)' }, { transform: 'translateX(100vw)' }], { duration: 440, delay: 60, easing: ease, fill: 'forwards' }).finished;
