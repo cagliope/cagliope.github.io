@@ -447,6 +447,141 @@ a { color: var(--ultramarine); text-underline-offset: .18em; text-decoration-thi
   .note--work .note-arrow { transform: rotate(20deg); }
 }
 
+/* ---------- palette as a hub ---------- */
+/* a taped snapshot of the project peeks up from the blob before you commit (real hover and keyboard focus only) */
+.swatch a { position: relative; }
+.swatch-peek {
+  position: absolute; z-index: 5; left: 50%; bottom: calc(100% - .4rem);
+  width: clamp(130px, 13vw, 170px); padding: 6px 6px 18px;
+  background: #FBF9F4; border-radius: 3px;
+  box-shadow: 0 10px 18px -8px rgba(43, 42, 40, .45), 0 0 0 1px rgba(43, 42, 40, .08);
+  opacity: 0; transform: translate(-50%, 8px) rotate(-3deg) scale(.96); transform-origin: 50% 100%;
+  transition: opacity 180ms ease, transform 200ms var(--ease-out);
+  pointer-events: none;
+}
+.swatch:nth-child(even) .swatch-peek { --tilt: 3deg; }
+.swatch-peek::before {   /* a bit of tape holding it */
+  content: ""; position: absolute; top: -8px; left: 50%; width: 46px; height: 16px; margin-left: -23px;
+  background: var(--tape); transform: rotate(-4deg);
+}
+.swatch-peek img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: 50% 0; border-radius: 2px; }
+@media (hover: hover) and (pointer: fine) and (min-width: 901px) {
+  .swatch a:hover .swatch-peek { opacity: 1; transform: translate(-50%, 0) rotate(var(--tilt, -3deg)); }
+  .swatch a:hover .blob { transform: scale(1.05, .94); transform-origin: 50% 90%; }   /* pressed flat by a palette knife */
+}
+@media (min-width: 901px) {
+  .swatch a:focus-visible .swatch-peek { opacity: 1; transform: translate(-50%, 0) rotate(var(--tilt, -3deg)); }
+}
+@media (max-width: 900px) { .swatch-peek { display: none; } }
+
+/* used paint: a brush has been swirled through a color you've already visited */
+.blob-used { fill: none; stroke: rgba(255, 255, 255, .5); stroke-width: 5; stroke-linecap: round; opacity: 0; }
+.is-used .blob-used { opacity: 1; }
+
+/* rinse the brush: the end of every project, back to the palette or on to the next color */
+.rinse {
+  max-width: 1280px; margin: clamp(3rem, 8vh, 5rem) auto 0; padding-top: 1.5rem;
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem 2rem;
+  border-top: 2px dashed rgba(43, 42, 40, .28);
+}
+.rinse a {
+  display: inline-flex; align-items: center; gap: .85rem;
+  padding: .7rem 1.1rem .7rem .8rem; min-height: 48px;
+  background: #FBF9F4; border-radius: 14px;
+  box-shadow: 0 0 0 1.5px rgba(43, 42, 40, .2), 0 8px 14px -10px rgba(43, 42, 40, .45);
+  color: var(--graphite); text-decoration: none;
+  transition: transform 160ms var(--ease-out);
+}
+.rinse-text { display: grid; font-family: var(--f-display); font-size: clamp(1.1rem, 1.5vw, 1.3rem); line-height: 1.15; }
+.rinse-kicker { font-family: var(--f-hand); font-size: .95rem; color: var(--red-pencil); }
+.rinse-jar { width: 34px; height: 40px; flex: none; overflow: visible; }
+.jar-glass { fill: rgba(255, 255, 255, .35); stroke: var(--graphite); stroke-width: 2; }
+.jar-water { fill: var(--paint); opacity: .45; }   /* cloudy with this project's paint */
+.jar-brush { stroke: #8A5A2B; stroke-width: 3; stroke-linecap: round; }
+.jar-tip { fill: var(--paint); }
+.rinse-dab {
+  width: 38px; height: 32px; flex: none; background: var(--next);
+  border-radius: 55% 45% 52% 48% / 58% 50% 50% 42%;
+  box-shadow: inset -3px -4px 0 rgba(0, 0, 0, .15), inset 3px 3px 0 rgba(255, 255, 255, .25);
+}
+.rinse-next { text-align: right; }
+.rinse-next .rinse-text { justify-items: end; }
+.rinse-next--cv .rinse-text { justify-items: end; }
+@media (hover: hover) and (pointer: fine) {
+  .rinse a:hover { transform: translateY(-2px) rotate(-.6deg); }
+  .rinse a:hover .rinse-text { text-decoration: underline; text-decoration-color: var(--red-pencil); text-decoration-thickness: 2px; text-underline-offset: .15em; }
+}
+.rinse a:active { transform: scale(.98); }
+@media (max-width: 600px) {
+  .rinse { flex-direction: column; align-items: stretch; }
+  .rinse a { justify-content: space-between; }
+}
+
+/* the small palette that follows you through the projects (bottom right; the spray can has bottom left) */
+.mini-palette {
+  position: fixed; z-index: 19; right: max(10px, env(safe-area-inset-right)); bottom: max(12px, env(safe-area-inset-bottom));
+  display: flex; align-items: center; gap: 7px;
+  padding: 7px 12px 7px 8px;
+  background: linear-gradient(170deg, #E0C394, #D6B482 55%, #CBA674);
+  border-radius: 30px 40px 36px 22px / 26px 30px 34px 24px;
+  box-shadow: 0 10px 18px -8px rgba(43, 42, 40, .5), inset 0 1px 0 rgba(255, 255, 255, .35);
+  transition: opacity 200ms ease, transform 240ms var(--ease-out), visibility 0s linear 240ms;
+}
+.mini-palette:not(.is-on) { opacity: 0; transform: translateY(14px); visibility: hidden; pointer-events: none; }
+.mini-palette.is-on { transition-delay: 0s; }
+.mini-palette[hidden] { display: none; }
+.mini-back {
+  display: inline-flex; align-items: center; gap: .3rem; min-height: 36px; padding: 0 .55rem 0 .4rem;
+  font-family: var(--f-hand); font-size: 1rem; color: var(--graphite); text-decoration: none;
+  border-radius: 18px;
+}
+.mini-back svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.mini-dab {
+  position: relative; display: block; width: 30px; height: 26px; flex: none;
+  background: var(--paint);
+  border-radius: 55% 45% 52% 48% / 58% 50% 50% 42%;
+  box-shadow: inset -2px -3px 0 rgba(0, 0, 0, .16), inset 2px 2px 0 rgba(255, 255, 255, .25);
+  transition: transform 160ms var(--ease-out);
+}
+.mini-dab::before { content: ""; position: absolute; inset: -9px -4px; }   /* a 44px tap target around the dab */
+.mini-dab.is-used::after {   /* used paint: a swirl */
+  content: ""; position: absolute; inset: 6px 7px; border: 2px solid rgba(255, 255, 255, .55);
+  border-color: rgba(255, 255, 255, .55) transparent rgba(255, 255, 255, .55) rgba(255, 255, 255, .55); border-radius: 50%;
+}
+.mini-dab[aria-current="true"] { transform: translateY(-4px) scale(1.12); box-shadow: inset -2px -3px 0 rgba(0, 0, 0, .16), inset 2px 2px 0 rgba(255, 255, 255, .25), 0 0 0 2.5px #FBF9F4, 0 0 0 4px var(--graphite); }
+@media (hover: hover) and (pointer: fine) {
+  .mini-dab:hover { transform: translateY(-3px) scale(1.08); }
+  .mini-back:hover { text-decoration: underline; text-decoration-color: var(--red-pencil); }
+}
+/* the dab's name, written above it on hover or focus */
+.mini-tip {
+  position: absolute; right: 0; bottom: calc(100% + 8px);
+  padding: .25rem .6rem; border-radius: 8px;
+  background: #FBF9F4; color: var(--graphite); font-family: var(--f-hand); font-size: 1rem; white-space: nowrap;
+  box-shadow: 0 6px 12px -8px rgba(43, 42, 40, .5);
+  opacity: 0; transform: translateY(4px); transition: opacity 140ms ease, transform 160ms var(--ease-out); pointer-events: none;
+}
+.mini-tip.is-on { opacity: 1; transform: none; }
+@media (max-width: 600px) {
+  .mini-palette { gap: 5px; padding: 6px 9px 6px 6px; }
+  .mini-back { font-size: .95rem; padding: 0 .35rem 0 .25rem; }
+  .mini-dab { width: 26px; height: 23px; }
+}
+
+/* paint carries you there: one brushstroke in the color sweeps across, the page changes underneath */
+.paint-sweep { position: fixed; z-index: 60; top: 0; left: 0; width: 180vw; height: 100vh; height: 100lvh; pointer-events: none; will-change: transform; }
+.paint-sweep svg { display: block; width: 100%; height: 100%; }
+.paint-sweep .sweep-body { fill: var(--paint); }
+.paint-sweep .sweep-streaks path { fill: none; stroke: rgba(255, 255, 255, .2); stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.paint-sweep .sweep-shade path { fill: none; stroke: rgba(0, 0, 0, .08); stroke-linecap: round; vector-effect: non-scaling-stroke; }
+
+@media (prefers-reduced-motion: reduce) {
+  .swatch-peek, .rinse a, .mini-dab, .mini-palette, .mini-tip { transition: opacity 120ms ease; }
+  .swatch-peek { transform: translate(-50%, 0) rotate(-3deg); }
+  .mini-palette:not(.is-on) { transform: none; }
+  .swatch a:hover .blob, .rinse a:hover, .mini-dab:hover { transform: none; }
+}
+
 /* ==========================================================
    SKETCHBOOK SPREAD (shared by every case study)
    Left page: the writing, read at your own pace.

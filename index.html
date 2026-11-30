@@ -176,7 +176,7 @@
     <div class="work-intro">
       <h2 id="work-h" class="section-title">The work</h2>
       <p>Four case studies across UX and marketing, plus a drawer of brand and visual work.</p>
-      <p class="note note--work">Pick a color to start.
+      <p class="note note--work"><span data-tried>Pick a color to start.</span>
         <svg class="note-arrow" viewBox="0 0 80 60" aria-hidden="true" focusable="false"><path d="M6 14 C 30 8, 56 18, 70 44 M70 44 L 58 40 M70 44 L 72 31"/></svg>
       </p>
     </div>
@@ -203,7 +203,8 @@
 
       <ul class="swatches">
         <li class="swatch" style="--paint: var(--violet)">
-          <a href="#second-nature">
+          <a href="#second-nature" data-sweep>
+            <span class="swatch-peek" aria-hidden="true"><img src="img/sn-dashboard.webp" alt="" loading="lazy" decoding="async"></span>
             <span class="blob-wrap"><svg class="blob" viewBox="0 0 120 100" aria-hidden="true" focusable="false">
               <path class="blob-paint" d="M56 5 C 88 2, 116 26, 112 52 C 108 80, 86 96, 58 95 C 28 94, 5 76, 8 48 C 11 22, 28 7, 56 5 Z"/>
               <path class="blob-shade" d="M56 5 C 88 2, 116 26, 112 52 C 108 80, 86 96, 58 95 C 28 94, 5 76, 8 48 C 11 22, 28 7, 56 5 Z"/>
@@ -215,7 +216,8 @@
           </a>
         </li>
         <li class="swatch" style="--paint: var(--ultramarine)">
-          <a href="#echoes">
+          <a href="#echoes" data-sweep>
+            <span class="swatch-peek" aria-hidden="true"><img src="img/echoes-panels.webp" alt="" loading="lazy" decoding="async"></span>
             <span class="blob-wrap"><svg class="blob" viewBox="0 0 120 100" aria-hidden="true" focusable="false">
               <path class="blob-paint" d="M58 6 C 84 4, 112 18, 114 44 C 116 70, 96 94, 64 95 C 34 96, 8 82, 6 56 C 4 30, 30 8, 58 6 Z"/>
               <path class="blob-shade" d="M58 6 C 84 4, 112 18, 114 44 C 116 70, 96 94, 64 95 C 34 96, 8 82, 6 56 C 4 30, 30 8, 58 6 Z"/>
@@ -227,7 +229,8 @@
           </a>
         </li>
         <li class="swatch" style="--paint: var(--sap-green)">
-          <a href="#flourish">
+          <a href="#flourish" data-sweep>
+            <span class="swatch-peek" aria-hidden="true"><img src="img/flourish-ig-post.webp" alt="" loading="lazy" decoding="async"></span>
             <span class="blob-wrap"><svg class="blob" viewBox="0 0 120 100" aria-hidden="true" focusable="false">
               <path class="blob-paint" d="M50 8 C 78 2, 110 12, 115 38 C 120 62, 104 90, 74 94 C 44 98, 12 88, 7 62 C 2 38, 22 14, 50 8 Z"/>
               <path class="blob-shade" d="M50 8 C 78 2, 110 12, 115 38 C 120 62, 104 90, 74 94 C 44 98, 12 88, 7 62 C 2 38, 22 14, 50 8 Z"/>
@@ -239,7 +242,8 @@
           </a>
         </li>
         <li class="swatch" style="--paint: var(--cad-red)">
-          <a href="#animazed">
+          <a href="#animazed" data-sweep>
+            <span class="swatch-peek" aria-hidden="true"><img src="img/animazed-home-after.webp" alt="" loading="lazy" decoding="async"></span>
             <span class="blob-wrap"><svg class="blob" viewBox="0 0 120 100" aria-hidden="true" focusable="false">
               <path class="blob-paint" d="M62 5 C 92 8, 116 30, 112 56 C 108 82, 84 97, 56 94 C 26 91, 4 74, 8 46 C 12 20, 34 3, 62 5 Z"/>
               <path class="blob-shade" d="M62 5 C 92 8, 116 30, 112 56 C 108 82, 84 97, 56 94 C 26 91, 4 74, 8 46 C 12 20, 34 3, 62 5 Z"/>
@@ -251,7 +255,8 @@
           </a>
         </li>
         <li class="swatch" style="--paint: var(--cad-yellow)">
-          <a href="#visual">
+          <a href="#visual" data-sweep>
+            <span class="swatch-peek" aria-hidden="true"><img src="img/cherubs-final.webp" alt="" loading="lazy" decoding="async"></span>
             <span class="blob-wrap"><svg class="blob" viewBox="0 0 120 100" aria-hidden="true" focusable="false">
               <path class="blob-paint" d="M54 4 C 86 0, 114 22, 113 50 C 112 78, 90 96, 60 96 C 30 96, 6 78, 7 50 C 8 24, 24 7, 54 4 Z"/>
               <path class="blob-shade" d="M54 4 C 86 0, 114 22, 113 50 C 112 78, 90 96, 60 96 C 30 96, 6 78, 7 50 C 8 24, 24 7, 54 4 Z"/>
@@ -395,6 +400,12 @@
         </div>
       </div>
     </div>
+
+    <!-- rinse the brush: back to the palette, or on to the next color -->
+    <nav class="rinse" aria-label="After Second Nature">
+    <a class="rinse-back" href="#work" data-sweep="#D6B482"><svg class="rinse-jar" viewBox="0 0 48 56" aria-hidden="true" focusable="false"><path class="jar-water" d="M9 26h30v20a6 6 0 0 1-6 6H15a6 6 0 0 1-6-6z"/><path class="jar-glass" d="M8 14h32v32a7 7 0 0 1-7 7H15a7 7 0 0 1-7-7z"/><path class="jar-brush" d="M30 3 22 40"/><path class="jar-tip" d="M22 40c-2 3-1 7 1 8 2-2 3-5 1-8z"/></svg><span class="rinse-text"><span class="rinse-kicker">Rinse the brush</span> Back to the palette</span></a>
+    <a class="rinse-next" href="#echoes" style="--next: var(--ultramarine)" data-sweep><span class="rinse-dab" aria-hidden="true"></span><span class="rinse-text"><span class="rinse-kicker">Next color</span> Echoes of Resistance</span></a>
+    </nav>
   </section>
 
   <!-- SPREAD: Echoes of Resistance -->
@@ -477,6 +488,12 @@
         </div>
       </div>
     </div>
+
+    <!-- rinse the brush: back to the palette, or on to the next color -->
+    <nav class="rinse" aria-label="After Echoes of Resistance">
+    <a class="rinse-back" href="#work" data-sweep="#D6B482"><svg class="rinse-jar" viewBox="0 0 48 56" aria-hidden="true" focusable="false"><path class="jar-water" d="M9 26h30v20a6 6 0 0 1-6 6H15a6 6 0 0 1-6-6z"/><path class="jar-glass" d="M8 14h32v32a7 7 0 0 1-7 7H15a7 7 0 0 1-7-7z"/><path class="jar-brush" d="M30 3 22 40"/><path class="jar-tip" d="M22 40c-2 3-1 7 1 8 2-2 3-5 1-8z"/></svg><span class="rinse-text"><span class="rinse-kicker">Rinse the brush</span> Back to the palette</span></a>
+    <a class="rinse-next" href="#flourish" style="--next: var(--sap-green)" data-sweep><span class="rinse-dab" aria-hidden="true"></span><span class="rinse-text"><span class="rinse-kicker">Next color</span> The Simple Flourish</span></a>
+    </nav>
   </section>
   <!-- SPREAD: The Simple Flourish -->
   <section id="flourish" class="spread" style="--paint: var(--sap-green)" aria-labelledby="flourish-h" data-spread>
@@ -549,6 +566,12 @@
         </div>
       </div>
     </div>
+
+    <!-- rinse the brush: back to the palette, or on to the next color -->
+    <nav class="rinse" aria-label="After The Simple Flourish">
+    <a class="rinse-back" href="#work" data-sweep="#D6B482"><svg class="rinse-jar" viewBox="0 0 48 56" aria-hidden="true" focusable="false"><path class="jar-water" d="M9 26h30v20a6 6 0 0 1-6 6H15a6 6 0 0 1-6-6z"/><path class="jar-glass" d="M8 14h32v32a7 7 0 0 1-7 7H15a7 7 0 0 1-7-7z"/><path class="jar-brush" d="M30 3 22 40"/><path class="jar-tip" d="M22 40c-2 3-1 7 1 8 2-2 3-5 1-8z"/></svg><span class="rinse-text"><span class="rinse-kicker">Rinse the brush</span> Back to the palette</span></a>
+    <a class="rinse-next" href="#animazed" style="--next: var(--cad-red)" data-sweep><span class="rinse-dab" aria-hidden="true"></span><span class="rinse-text"><span class="rinse-kicker">Next color</span> Animazed</span></a>
+    </nav>
   </section>
   <!-- SPREAD: Animazed (the stage is a tracing-paper comparison) -->
   <section id="animazed" class="spread" style="--paint: var(--cad-red)" aria-labelledby="animazed-h" data-spread data-vellum>
@@ -661,6 +684,12 @@
         </div>
       </div>
     </div>
+
+    <!-- rinse the brush: back to the palette, or on to the next color -->
+    <nav class="rinse" aria-label="After Animazed">
+    <a class="rinse-back" href="#work" data-sweep="#D6B482"><svg class="rinse-jar" viewBox="0 0 48 56" aria-hidden="true" focusable="false"><path class="jar-water" d="M9 26h30v20a6 6 0 0 1-6 6H15a6 6 0 0 1-6-6z"/><path class="jar-glass" d="M8 14h32v32a7 7 0 0 1-7 7H15a7 7 0 0 1-7-7z"/><path class="jar-brush" d="M30 3 22 40"/><path class="jar-tip" d="M22 40c-2 3-1 7 1 8 2-2 3-5 1-8z"/></svg><span class="rinse-text"><span class="rinse-kicker">Rinse the brush</span> Back to the palette</span></a>
+    <a class="rinse-next" href="#visual" style="--next: var(--cad-yellow)" data-sweep><span class="rinse-dab" aria-hidden="true"></span><span class="rinse-text"><span class="rinse-kicker">Next color</span> Visual work</span></a>
+    </nav>
   </section>
   <!-- VISUAL WORK: brand, packaging and 3D -->
   <section id="visual" class="visual" style="--paint: var(--cad-yellow)" aria-labelledby="visual-h">
@@ -748,6 +777,12 @@
         <p>The final result reads as a cohesive collectible brand rather than a single illustration. Cloud 9 Cherubs pushed me past flat design into product design and brand identity, and it is one of the pieces I am proudest of for exactly that reason. Illustration, 3D visualization, packaging, and marketing collateral all speaking the same visual language.</p>
       </div>
     </div>
+
+    <!-- rinse the brush: back to the palette, or on to the next color -->
+    <nav class="rinse" aria-label="After Visual work">
+    <a class="rinse-back" href="#work" data-sweep="#D6B482"><svg class="rinse-jar" viewBox="0 0 48 56" aria-hidden="true" focusable="false"><path class="jar-water" d="M9 26h30v20a6 6 0 0 1-6 6H15a6 6 0 0 1-6-6z"/><path class="jar-glass" d="M8 14h32v32a7 7 0 0 1-7 7H15a7 7 0 0 1-7-7z"/><path class="jar-brush" d="M30 3 22 40"/><path class="jar-tip" d="M22 40c-2 3-1 7 1 8 2-2 3-5 1-8z"/></svg><span class="rinse-text"><span class="rinse-kicker">Rinse the brush</span> Back to the palette</span></a>
+    <a class="rinse-next rinse-next--cv" href="#cv"><span class="rinse-text"><span class="rinse-kicker">That's the work.</span> See the CV</span></a>
+    </nav>
   </section>
   <!-- CV: pinned to the crit wall -->
   <section id="cv" class="cv" aria-labelledby="cv-h">
@@ -843,6 +878,15 @@
   <p>Cameron Glenn. Product designer, UX researcher, marketing designer and K–5 art teacher.</p>
 </footer>
 
+<!-- the small palette that follows you through the projects: tap a dab to jump, or the wood to go back -->
+<nav class="mini-palette" aria-label="Project palette" data-mini hidden>
+  <a class="mini-back" href="#work" data-sweep="#D6B482"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5"/></svg>Palette</a>
+  <a class="mini-dab" href="#second-nature" style="--paint: var(--violet)" data-sweep><span class="sr-only">Second Nature</span></a>
+  <a class="mini-dab" href="#echoes" style="--paint: var(--ultramarine)" data-sweep><span class="sr-only">Echoes of Resistance</span></a>
+  <a class="mini-dab" href="#flourish" style="--paint: var(--sap-green)" data-sweep><span class="sr-only">The Simple Flourish</span></a>
+  <a class="mini-dab" href="#animazed" style="--paint: var(--cad-red)" data-sweep><span class="sr-only">Animazed</span></a>
+  <a class="mini-dab" href="#visual" style="--paint: var(--cad-yellow)" data-sweep><span class="sr-only">Visual work</span></a>
+</nav>
 <!-- the paint button: an animated spray can that holds the colors; can be hidden if it's in the way -->
 <div class="cherub-dock" data-cherub style="--ink: #F2B705">
   <div class="can-fan" id="can-fan" role="group" aria-label="Spray paint colors" inert>

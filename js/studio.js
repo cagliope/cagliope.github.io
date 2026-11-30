@@ -609,3 +609,139 @@
     apply();
   }
 })();
+
+/* PALETTE HUB
+   - paint carries you there: a brushstroke in the color sweeps across while the page jumps underneath
+   - used paint: colors you've spent time in get a swirl, and the palette note counts them
+   - the small palette: follows you through the projects, marks where you are */
+(function () {
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var ids = ['second-nature', 'echoes', 'flourish', 'animazed', 'visual'];
+  var KEY = 'cg-used-paint';
+  var used = [];
+  try { used = JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { used = []; }
+  if (!Array.isArray(used)) used = [];
+  used = used.filter(function (id) { return ids.indexOf(id) > -1; });
+
+  /* ---- used paint ---- */
+  var NS = 'http://www.w3.org/2000/svg';
+  document.querySelectorAll('.swatch .blob').forEach(function (svg) {
+    var p = document.createElementNS(NS, 'path');
+    p.setAttribute('class', 'blob-used');
+    p.setAttribute('d', 'M34 52 C 38 30, 74 26, 84 46 C 92 64, 66 78, 50 66 C 40 58, 50 44, 64 50');
+    svg.appendChild(p);
+  });
+  var tried = document.querySelector('[data-tried]');
+  function paintUsed() {
+    ids.forEach(function (id) {
+      var on = used.indexOf(id) > -1;
+      var sw = document.querySelector('.swatch a[href="#' + id + '"]');
+      if (sw) sw.parentNode.classList.toggle('is-used', on);
+      var dab = document.querySelector('.mini-dab[href="#' + id + '"]');
+      if (dab) dab.classList.toggle('is-used', on);
+    });
+    if (!tried) return;
+    tried.textContent = used.length === 0 ? 'Pick a color to start.'
+      : used.length === ids.length ? 'All five colors tried.'
+      : used.length + ' of 5 colors tried.';
+  }
+  function use(id) {
+    if (ids.indexOf(id) < 0 || used.indexOf(id) > -1) return;
+    used.push(id);
+    try { localStorage.setItem(KEY, JSON.stringify(used)); } catch (e) { /* private mode: still marks for this visit */ }
+    paintUsed();
+  }
+  paintUsed();
+
+  /* ---- the small palette ---- */
+  var mini = document.querySelector('[data-mini]');
+  if (mini && 'IntersectionObserver' in window) {
+    var dabs = Array.prototype.slice.call(mini.querySelectorAll('.mini-dab'));
+    var tip = document.createElement('span');
+    tip.className = 'mini-tip'; tip.setAttribute('aria-hidden', 'true');
+    mini.appendChild(tip);
+    dabs.forEach(function (d) {
+      function show() { tip.textContent = d.textContent.trim(); tip.classList.add('is-on'); }
+      function hide() { tip.classList.remove('is-on'); }
+      d.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') show(); });
+      d.addEventListener('pointerleave', hide);
+      d.addEventListener('focus', function () { if (d.matches(':focus-visible')) show(); });
+      d.addEventListener('blur', hide);
+    });
+
+    mini.hidden = false;
+    mini.inert = true;
+    var dwell = 0;
+    function setCurrent(id) {
+      var inProject = ids.indexOf(id) > -1;
+      mini.classList.toggle('is-on', inProject);
+      mini.inert = !inProject;
+      dabs.forEach(function (d) {
+        if (d.getAttribute('href') === '#' + id) d.setAttribute('aria-current', 'true');
+        else d.removeAttribute('aria-current');
+      });
+      clearTimeout(dwell);
+      if (inProject) dwell = setTimeout(function () { use(id); }, 1500);   // a color counts once you've spent a moment in it
+    }
+    // whichever section crosses the middle of the screen is "current"
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { if (en.isIntersecting) setCurrent(en.target.id); });
+    }, { rootMargin: '-48% 0px -50% 0px' });   // a thin band at mid-screen (a zero-height line never reports)
+    document.querySelectorAll('.hero, #work, #' + ids.join(', #') + ', #cv, #contact').forEach(function (s) { io.observe(s); });
+  }
+
+  /* ---- paint carries you there ---- */
+  var SWEEP = '<svg viewBox="0 0 180 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">' +
+    '<path class="sweep-body" d="M20 0 H160 L172 4 166 10 178 16 170 24 180 32 168 40 176 50 166 58 179 66 170 74 177 84 167 92 174 100 H20 L8 94 16 86 2 78 12 68 4 58 14 48 0 38 10 28 3 18 13 8 Z"/>' +
+    // bristle marks: uneven, wavering, different weights, like a loaded flat brush dragged once
+    '<g class="sweep-streaks">' +
+      '<path d="M30 11 Q 90 8, 150 13" style="stroke-width:3"/>' +
+      '<path d="M42 41 Q 100 38, 168 44" style="stroke-width:2;opacity:.8"/>' +
+      '<path d="M34 72 Q 96 69, 164 75" style="stroke-width:3"/>' +
+      '<path d="M60 86 Q 110 84, 140 88" style="stroke-width:1.5"/>' +
+    '</g>' +
+    '<g class="sweep-shade">' +
+      '<path d="M22 27 Q 70 31, 120 26 T 170 29" style="stroke-width:14"/>' +
+      '<path d="M18 58 Q 80 62, 150 56" style="stroke-width:8"/>' +
+      '<path d="M24 93 Q 84 90, 160 94" style="stroke-width:10"/>' +
+    '</g></svg>';
+  var busy = false;
+
+  function jump(hash) {
+    var target = document.querySelector(hash);
+    if (!target) return;
+    var html = document.documentElement, prev = html.style.scrollBehavior;
+    html.style.scrollBehavior = 'auto';
+    target.scrollIntoView({ block: 'start' });
+    html.style.scrollBehavior = prev;
+    if (location.hash !== hash) history.pushState(null, '', hash);
+    if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+    target.focus({ preventScroll: true });
+  }
+
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[data-sweep]');
+    if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var hash = a.getAttribute('href');
+    if (!hash || hash.charAt(0) !== '#' || !document.querySelector(hash)) return;
+    e.preventDefault();
+    if (reduce.matches || busy || !Element.prototype.animate) { jump(hash); return; }
+
+    var cs = getComputedStyle(a);
+    var color = a.getAttribute('data-sweep') || cs.getPropertyValue('--next').trim() || cs.getPropertyValue('--paint').trim() || '#D6B482';
+    var el = document.createElement('div');
+    el.className = 'paint-sweep';
+    el.style.setProperty('--paint', color);
+    el.innerHTML = SWEEP;
+    document.body.appendChild(el);
+    busy = true;
+    var ease = 'cubic-bezier(0.77, 0, 0.175, 1)';
+    function done() { el.remove(); busy = false; }
+    el.animate([{ transform: 'translateX(-180vw)' }, { transform: 'translateX(-40vw)' }], { duration: 380, easing: ease, fill: 'forwards' })
+      .finished.then(function () {
+        jump(hash);
+        return el.animate([{ transform: 'translateX(-40vw)' }, { transform: 'translateX(100vw)' }], { duration: 440, delay: 60, easing: ease, fill: 'forwards' }).finished;
+      })
+      .then(done, done);
+  });
+})();
