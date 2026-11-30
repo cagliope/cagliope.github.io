@@ -59,6 +59,13 @@ body {
 
 img, svg { display: block; max-width: 100%; height: auto; }
 
+/* balanced type: headings and short lines split evenly; body text avoids one-word last lines */
+h1, h2, h3, h4, .section-title, .spread-sub, .swatch-name, .swatch-kind, .cherubs-kind,
+.note, .stage-cap, figcaption, .bb-status, .contact-lede, .card-lede { text-wrap: balance; }
+p, li, dd, blockquote { text-wrap: pretty; }   /* long quotes too: balance gives up past a few lines */
+/* the lede breaks at its comma, never mid-phrase */
+.hero-lede .phrase { display: inline-block; text-wrap: balance; }
+
 a { color: var(--ultramarine); text-underline-offset: .18em; text-decoration-thickness: 1px; }
 @media (hover: hover) and (pointer: fine) {
   a:hover { text-decoration-thickness: 2px; }
@@ -142,7 +149,6 @@ a { color: var(--ultramarine); text-underline-offset: .18em; text-decoration-thi
   letter-spacing: -.015em;
 }
 .hero-name span { display: block; }
-.hero-name span + span { padding-left: .55em; } /* the second line steps in, like a hand-set poster */
 
 .hero-lede {
   margin: 0 0 1.1rem;
@@ -980,7 +986,12 @@ body { cursor: crosshair; }   /* the real cursor stays; it just reads as "you ca
   background: var(--newsprint) var(--fibre);
   box-shadow: 0 1px 0 rgba(43, 42, 40, .12), 0 22px 30px -18px rgba(0, 0, 0, .55);
 }
-.hero-copy { transform: rotate(-.6deg); }
+.hero-copy { transform: rotate(-.6deg); container-type: inline-size; text-align: center; }
+/* the name is sized to the poster it's printed on, so "Cameron" never runs off the paper */
+.hero-copy .hero-name { font-size: min(9.5rem, 21.5cqi); }
+.hero-copy .hero-lede, .hero-copy .hero-roles { margin-inline: auto; }
+.hero-copy .hero-lede { max-width: 34ch; }
+.hero-copy .hero-roles { max-width: 40ch; }
 .contact-copy { transform: rotate(.5deg); }
 .hero-copy::before, .contact-copy::before {
   content: ""; position: absolute; top: -12px; left: 2.5rem; width: 110px; height: 28px;
