@@ -351,11 +351,23 @@
   /* ---------- BLIND BOX: tear the tab, meet a cherub ---------- */
   var box = document.querySelector('[data-blindbox]');
   if (box) (function () {
+    // Series 1. Like a real blind box, the Secret Chase is the rare pull.
     var CHERUBS = [
-      { src: 'img/cherub-1.webp', who: 'the cherub with a hair bun and a key ring', alt: 'Pencil sketch of a cherub with its hair in a bun, sitting on a cloud beside a key ring' },
-      { src: 'img/cherub-2.webp', who: 'the cherub with a heart on its forehead', alt: 'Pencil sketch of a cherub with a heart on its forehead, nestled in a fluffy cloud' },
-      { src: 'img/cherub-3.webp', who: 'the cherub with a triangle on its forehead', alt: 'Pencil sketch of a cherub with a triangle on its forehead, on a fuzzy cloud' }
+      { src: 'img/cherub-original.webp', who: 'Original', weight: 1, alt: 'Original cherub: white cloud, black wings and a gold halo, with a single tear' },
+      { src: 'img/cherub-sunrise.webp', who: 'Sunrise', weight: 1, alt: 'Sunrise cherub: peach cloud and white wings, mid yawn' },
+      { src: 'img/cherub-rainyday.webp', who: 'Rainy Day', weight: 1, alt: 'Rainy Day cherub: pale blue cloud dotted with raindrops, blue wings, teary eyed' },
+      { src: 'img/cherub-midnight.webp', who: 'Midnight', weight: 1, alt: 'Midnight cherub: navy cloud with gold stars, a sleep mask and a crescent moon by the halo' },
+      { src: 'img/cherub-strawberrymilk.webp', who: 'Strawberry Milk', weight: 1, alt: 'Strawberry Milk cherub: pink cloud, white wings and a pink bow' },
+      { src: 'img/cherub-storm.webp', who: 'Storm', weight: 1, alt: 'Storm cherub: grey thundercloud with a gold lightning bolt, dark wings and a scowl' },
+      { src: 'img/cherub-secretchase.webp', who: 'Secret Chase', weight: .4, rare: true, alt: 'Secret Chase cherub: iridescent bubble cloud with gold wings and a gold halo' }
     ];
+    // fetch the figures once the box is near, so the reveal never waits on a download
+    var warmed = false;
+    function warm() { if (warmed) return; warmed = true; CHERUBS.forEach(function (c) { var im = new Image(); im.src = c.src; }); }
+    if ('IntersectionObserver' in window) {
+      var near = new IntersectionObserver(function (en) { if (en[0].isIntersecting) { warm(); near.disconnect(); } }, { rootMargin: '600px 0px' });
+      near.observe(box);
+    } else warm();
     var lid = box.querySelector('.bb-lid');
     var tab = box.querySelector('[data-tear]');
     var again = box.querySelector('[data-again]');
@@ -363,9 +375,51 @@
     var status = box.querySelector('.bb-status');
     var last = -1, open = false;
 
-    function pickNext() {
-      var i; do { i = Math.floor(Math.random() * CHERUBS.length); } while (i === last);
+    function pickNext() {   // weighted draw, never the same figure twice in a row
+      var total = 0, i;
+      CHERUBS.forEach(function (c, n) { if (n !== last) total += c.weight; });
+      var r = Math.random() * total;
+      for (i = 0; i < CHERUBS.length; i++) { if (i === last) continue; r -= CHERUBS[i].weight; if (r <= 0) break; }
+      if (i >= CHERUBS.length) i = last === 0 ? 1 : 0;
       last = i; return i;
+    }
+
+    // the magic poof: soft cloud puffs bloom out of the opening and sparkles fly off, as the figure appears
+    var stage = box.querySelector('.bb-stage');
+    var SPARKLE = '<svg viewBox="-10 -10 20 20" aria-hidden="true"><path d="M0-9 1.8-1.8 9 0 1.8 1.8 0 9-1.8 1.8-9 0-1.8-1.8Z"/></svg>';
+    var TINTS = ['#FFFFFF', '#F4E8FF', '#FFE6F0', '#E6EEFF'], GLINTS = ['#F2B705', '#FFD84D', '#F4A6C6', '#9DB8FF', '#FFFFFF'];
+    function poof(rare) {
+      if (reduce.matches || !Element.prototype.animate) return;
+      var fx = document.createElement('div');
+      fx.className = 'bb-poof'; fx.setAttribute('aria-hidden', 'true');
+      stage.appendChild(fx);
+      var anims = [], n, a, d, el;
+      for (n = 0; n < 11; n++) {   // puffs: bloom outward, swell, fade
+        el = document.createElement('span'); el.className = 'bb-puff';
+        var size = 42 + Math.random() * 36; el.style.width = el.style.height = size + 'px';
+        el.style.background = TINTS[n % TINTS.length];
+        fx.appendChild(el);
+        a = (n / 11) * Math.PI * 2 + Math.random() * .5; d = 36 + Math.random() * 44;
+        anims.push(el.animate([
+          { transform: 'translate(-50%, -50%) scale(.25)', opacity: 0 },
+          { transform: 'translate(calc(-50% + ' + (Math.cos(a) * d * .55).toFixed(1) + 'px), calc(-50% + ' + (Math.sin(a) * d * .45 - 10).toFixed(1) + 'px)) scale(1)', opacity: .95, offset: .3 },
+          { transform: 'translate(calc(-50% + ' + (Math.cos(a) * d).toFixed(1) + 'px), calc(-50% + ' + (Math.sin(a) * d * .8 - 26).toFixed(1) + 'px)) scale(1.35)', opacity: 0 }
+        ], { duration: 720 + Math.random() * 180, easing: 'cubic-bezier(0.23, 1, 0.32, 1)', fill: 'both' }));
+      }
+      var count = rare ? 18 : 12;
+      for (n = 0; n < count; n++) {   // sparkles: shoot out, spin, wink out
+        el = document.createElement('span'); el.className = 'bb-sparkle'; el.innerHTML = SPARKLE;
+        el.style.color = rare ? (n % 2 ? '#F2B705' : '#FFE680') : GLINTS[n % GLINTS.length];
+        var s = 10 + Math.random() * 12; el.style.width = el.style.height = s + 'px';
+        fx.appendChild(el);
+        a = -Math.PI / 2 + (Math.random() - .5) * Math.PI * 1.6; d = 80 + Math.random() * 90;
+        anims.push(el.animate([
+          { transform: 'translate(-50%, -50%) scale(0) rotate(0deg)', opacity: 1 },
+          { transform: 'translate(calc(-50% + ' + (Math.cos(a) * d * .7).toFixed(1) + 'px), calc(-50% + ' + (Math.sin(a) * d * .7).toFixed(1) + 'px)) scale(1) rotate(120deg)', opacity: 1, offset: .55 },
+          { transform: 'translate(calc(-50% + ' + (Math.cos(a) * d).toFixed(1) + 'px), calc(-50% + ' + (Math.sin(a) * d + 14).toFixed(1) + 'px)) scale(.2) rotate(200deg)', opacity: 0 }
+        ], { duration: 820 + Math.random() * 260, delay: 60 + Math.random() * 90, easing: 'cubic-bezier(0.23, 1, 0.32, 1)', fill: 'both' }));
+      }
+      Promise.all(anims.map(function (x) { return x.finished; })).then(function () { fx.remove(); }, function () { fx.remove(); });
     }
     function reveal() {
       if (open) return;
@@ -376,7 +430,11 @@
       lid.style.transform = ''; tab.style.transform = '';
       box.classList.remove('is-closing');
       box.classList.add('is-open');
-      status.textContent = 'You got ' + c.who + '. Sketch ' + (i + 1) + ' of ' + CHERUBS.length + ', from my sketchboard.';
+      box.classList.toggle('is-rare', !!c.rare);
+      poof(c.rare);
+      status.textContent = c.rare
+        ? 'You found the Secret Chase! The rare one in Series 1.'
+        : 'You got ' + c.who + ', ' + (i + 1) + ' of ' + CHERUBS.length + ' in Series 1.';
       again.hidden = false;
       again.focus({ preventScroll: true });
     }

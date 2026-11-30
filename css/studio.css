@@ -904,7 +904,7 @@ html:not(.js) .stage-bar { display: none; }
 /* ==========================================================
    VISUAL WORK: the blind box and the process prints
    ========================================================== */
-.visual { max-width: 1440px; margin: 0 auto; padding: clamp(4rem, 10vh, 7rem) var(--gutter); }
+.visual { max-width: 1440px; margin: 0 auto; padding: clamp(4rem, 10vh, 7rem) var(--gutter); overflow-x: clip; }   /* the torn lid flies off without widening the page */
 .visual-head { margin-bottom: clamp(2rem, 5vh, 3.5rem); }
 .visual-head .section-title { margin-bottom: .35rem; }
 
@@ -920,8 +920,8 @@ html:not(.js) .stage-bar { display: none; }
 
 /* --- the box --- */
 .blindbox { position: relative; display: grid; justify-items: center; gap: .75rem; }
-.bb-stage { position: relative; width: min(100%, 340px); padding-top: 200px; }
-.bb-box { position: relative; z-index: 2; }
+.bb-stage { position: relative; width: min(100%, 340px); padding-top: 292px; }   /* room for the figure to rise */
+.bb-box { position: relative; }   /* no stacking context: the figure sits in front of the dark inside, behind the front panel */
 .bb-box::before { /* the dark inside of the box, seen when the lid lifts */
   content: ""; position: absolute; left: 4%; right: 4%; top: 6px; height: 46px;
   background: #6B5208; border-radius: 3px;
@@ -954,20 +954,30 @@ html:not(.js) .stage-bar { display: none; }
 .bb-small { font-family: var(--f-text); font-size: 14px; fill: var(--graphite); }
 
 /* the cherub waits inside, behind the front of the box */
+/* the figure itself, cut out with no backdrop, waits inside and rises out of the poof */
 .bb-card {
-  position: absolute; z-index: 1; left: 50%; bottom: 60px;
-  width: 62%; margin: 0; padding: 10px 10px 8px;
-  background: var(--coldpress);
-  box-shadow: 0 12px 20px -12px rgba(43, 42, 40, .45);
-  transform: translate(-50%, 0);
+  position: absolute; z-index: 1; left: 50%; bottom: 40px;
+  width: 78%; margin: 0; padding: 0;
+  background: none;
+  transform: translate(-50%, 0) scale(.7);
   opacity: 0;
 }
-.bb-card img { width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; background: #fff; }
+.bb-card img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; }
+
+/* the poof: puffs and sparkles burst from the box's opening */
+.bb-poof { position: absolute; z-index: 3; left: 50%; top: 312px; width: 0; height: 0; pointer-events: none; }
+.bb-puff {
+  position: absolute; left: 0; top: 0; border-radius: 50%;
+  box-shadow: inset -6px -8px 14px rgba(150, 130, 190, .4), 0 3px 10px rgba(110, 90, 140, .25);
+}
+.bb-sparkle { position: absolute; left: 0; top: 0; }
+.bb-sparkle svg { display: block; width: 100%; height: 100%; fill: currentColor; filter: drop-shadow(0 0 4px currentColor); }
+.blindbox.is-rare .bb-card img { filter: drop-shadow(0 0 14px rgba(255, 216, 77, .75)); }   /* the rare pull glows */
 .bb-card figcaption { margin-top: .35rem; font-size: .85rem; text-align: center; }
 
 /* opening: the lid tears away first, the cherub rises as it clears */
 .blindbox.is-open .bb-lid { transform: translate(46px, -64px) rotate(-26deg); opacity: 0; transition: transform 280ms var(--ease-out), opacity 280ms var(--ease-out); }
-.blindbox.is-open .bb-card { transform: translate(-50%, -190px); opacity: 1; transition: transform 450ms var(--ease-out) 120ms, opacity 200ms ease 120ms; }
+.blindbox.is-open .bb-card { transform: translate(-50%, -192px) scale(1); opacity: 1; transition: transform 520ms var(--ease-out) 140ms, opacity 240ms ease 140ms; }
 .blindbox.is-open .bb-tab { visibility: hidden; }
 /* closing again is quick: everything goes back at once */
 .blindbox.is-closing .bb-lid, .blindbox.is-closing .bb-card { transition: transform 200ms var(--ease-out), opacity 200ms var(--ease-out); }
@@ -982,7 +992,7 @@ html:not(.js) .stage-bar { display: none; }
 .note--box { margin: .5rem 0 0; max-width: 18rem; text-align: center; transform: rotate(-2deg); font-size: 1.2rem; }
 
 @media (prefers-reduced-motion: reduce) {
-  .bb-card { transform: translate(-50%, -190px); }
+  .bb-card, .blindbox.is-open .bb-card { transform: translate(-50%, -192px); }
   .blindbox.is-open .bb-lid { transform: none; opacity: 0; transition: opacity 200ms ease; }
   .blindbox.is-open .bb-card { transition: opacity 200ms ease; }
   .blindbox.is-closing .bb-lid, .blindbox.is-closing .bb-card { transition: opacity 200ms ease; }
@@ -1425,3 +1435,36 @@ body { cursor: crosshair; }   /* the real cursor stays; it just reads as "you ca
   background: transparent; border: 1.5px solid var(--graphite); border-radius: 999px; cursor: pointer;
 }
 @media (prefers-reduced-motion: reduce) { .lightbox[open] { animation: fade 200ms ease; } }
+
+/* ==========================================================
+   SERIES 1: the Cloud 9 Cherubs slideshow
+   ========================================================== */
+.series { margin: 0 0 clamp(3.5rem, 8vh, 6rem); }
+.series-head h4 { margin: 0 0 .35rem; font-family: var(--f-display); font-weight: 400; font-size: clamp(1.6rem, 2.6vw, 2.1rem); line-height: 1.15; }
+.series-head p { margin: 0 0 1.25rem; }
+.series-track {
+  position: relative;   /* keeps the slides' hidden "Enlarge" labels inside the scroller, not off the page */
+  list-style: none; margin: 0; padding: 0; display: flex; overflow-x: auto;
+  scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain;
+  background: var(--coldpress); box-shadow: 0 14px 22px -14px rgba(43, 42, 40, .45);
+}
+.series-track::-webkit-scrollbar { display: none; }
+.series-slide {
+  flex: 0 0 100%; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always;
+  display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; justify-items: center;
+  gap: clamp(.75rem, 2vw, 1.5rem); padding: clamp(.75rem, 2.5vw, 2rem);
+}
+.series-slide h4 { margin: 0; font-family: var(--f-display); font-weight: 400; font-size: 1.6rem; }
+.series-hero { max-width: 36rem; }
+.series-zoom { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
+.series-zoom img { width: 100%; height: auto; }
+.series-controls { display: flex; justify-content: space-between; align-items: center; margin: 1rem 0; }
+.series-controls button { min-height: 44px; padding: 0 1.25rem; font: inherit; color: var(--graphite); background: var(--coldpress); border: 1.5px solid var(--graphite); border-radius: 999px; cursor: pointer; }
+.series-controls button:disabled { opacity: .4; cursor: default; }
+.series-controls p { margin: 0; }
+.series-thumbs { display: flex; gap: .6rem; overflow-x: auto; list-style: none; margin: 0; padding: 4px; }
+.series-thumbs li { flex: 1 0 5.5rem; }
+.series-thumbs button { width: 100%; height: 100%; padding: 4px; font: inherit; font-size: .8rem; line-height: 1.2; color: var(--graphite); background: var(--coldpress); border: 2px solid transparent; cursor: pointer; }
+.series-thumbs img { width: 100%; aspect-ratio: 1; object-fit: contain; margin-bottom: 4px; }
+.series-thumbs [aria-current="true"] { border-color: var(--graphite); }
+.series-credit { margin: 1rem 0 0; font-size: .9rem; }
