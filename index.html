@@ -11,14 +11,22 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,600;1,400&family=Kalam:wght@400&family=Pacifico&family=Young+Serif&display=swap">
 <link rel="preload" as="image" href="img/portrait-line.webp">
-<link rel="stylesheet" href="css/studio.css?v=2026-11-30c">
+<link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="img/favicon-48.png">
+<link rel="icon" type="image/png" sizes="512x512" href="img/favicon-512.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="stylesheet" href="css/studio.css?v=2026-11-30e">
 </head>
 <body>
 <div class="spray-layer" aria-hidden="true"></div>
 <a class="skip" href="#work">Skip to the work</a>
 
 <header class="masthead">
-  <nav aria-label="Sections">
+  <!-- the CG logo, a glowing sticker on the brick; tap it and the menu slides out to its right -->
+  <button class="brand" type="button" aria-expanded="false" aria-controls="site-nav" data-menu-toggle>
+    <img src="img/logo.png" width="256" height="256" alt=""><span class="sr-only">Cameron Glenn: menu</span>
+  </button>
+  <nav id="site-nav" class="site-nav" aria-label="Sections">
     <ul>
       <li><a href="#work">Case studies</a></li>
       <li><a href="#visual">Visual work</a></li>
@@ -942,6 +950,6 @@
   <figure><img alt=""><figcaption></figcaption></figure>
 </dialog>
 
-<script src="js/studio.js?v=2026-11-30c" defer></script>
+<script src="js/studio.js?v=2026-11-30e" defer></script>
 </body>
 </html>

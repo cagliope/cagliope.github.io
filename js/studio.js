@@ -802,3 +802,26 @@
       .then(done, done);
   });
 })();
+
+/* LOGO MENU: tap the glowing CG logo and the section links slide out to its right */
+(function () {
+  var head = document.querySelector('.masthead');
+  var btn = document.querySelector('[data-menu-toggle]');
+  var nav = document.getElementById('site-nav');
+  if (!head || !btn || !nav) return;
+  head.classList.add('has-menu');
+  nav.inert = true;
+  function set(open) {
+    head.classList.toggle('is-open', open);
+    btn.setAttribute('aria-expanded', String(open));
+    nav.inert = !open;
+  }
+  btn.addEventListener('click', function () { set(btn.getAttribute('aria-expanded') !== 'true'); });
+  nav.addEventListener('click', function (e) { if (e.target.closest('a')) set(false); });   // a section was picked
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && head.classList.contains('is-open')) { set(false); btn.focus(); }
+  });
+  document.addEventListener('pointerdown', function (e) {
+    if (head.classList.contains('is-open') && !head.contains(e.target)) set(false);   // tap anywhere else to tuck it away
+  });
+})();
