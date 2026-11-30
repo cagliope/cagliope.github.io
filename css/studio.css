@@ -437,11 +437,14 @@ a { color: var(--ultramarine); text-underline-offset: .18em; text-decoration-thi
 /* one stroke of the project's paint, as if loaded on a flat brush */
 .spread-stroke { width: min(100%, 26rem); height: 22px; margin: -.2rem 0 .9rem -.25rem; }
 .spread-stroke path { fill: var(--paint); }
-.spread-sub { margin: 0; max-width: 34ch; font-size: 1.2rem; }
+.spread-sub { margin: 0; max-width: 34ch; font-size: clamp(1.2rem, 1.6vw, 1.4rem); }
+/* the header lines up with the book below it */
+.spread-head { max-width: 1280px; margin-inline: auto; }
+.spread .section-title { font-size: clamp(2.6rem, 5.4vw, 4.2rem); }
 
 .spread-meta {
-  margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: .35rem 1.1rem;
-  font-size: 1rem;
+  margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: .4rem 1.2rem;
+  font-size: 1.05rem;
 }
 .spread-meta div { display: contents; }
 .spread-meta dt { color: var(--graphite-soft); }
@@ -451,7 +454,7 @@ a { color: var(--ultramarine); text-underline-offset: .18em; text-decoration-thi
 .book {
   position: relative;
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  margin-left: clamp(0px, 14vw, 13rem); /* room in the outer margin for red-pencil notes */
+  max-width: 1280px; margin-inline: auto;   /* centered: equal paper on both sides */
   box-shadow: 0 30px 40px -30px rgba(43, 42, 40, .45), 0 1px 0 rgba(43, 42, 40, .08);
 }
 .page {
@@ -469,12 +472,12 @@ a { color: var(--ultramarine); text-underline-offset: .18em; text-decoration-thi
   pointer-events: none;
 }
 
-.beat { position: relative; max-width: 34rem; margin: 0 0 clamp(2.5rem, 7vh, 4.5rem); }
+.beat { position: relative; max-width: 34rem; margin: 0 0 clamp(2.75rem, 7vh, 5rem); font-size: clamp(1.125rem, 1.42vw, 1.25rem); line-height: 1.6; }
 .beat:last-child { margin-bottom: 0; }
 .beat h3 {
-  margin: 0 0 .6rem;
+  margin: 0 0 .7rem;
   font-family: var(--f-display); font-weight: 400;
-  font-size: clamp(1.45rem, 2.2vw, 1.8rem); line-height: 1.15;
+  font-size: clamp(1.55rem, 2.3vw, 2.05rem); line-height: 1.15;
 }
 .beat p { margin: 0 0 .9rem; }
 .beat b { font-weight: 600; }
@@ -503,17 +506,13 @@ a.stage-zoom { text-decoration: none; }
   background: var(--paint); border-radius: 40% 60% 55% 45% / 60% 40% 60% 40%;
 }
 
-/* red-pencil note in the book's outer margin, level with what it marks up */
+/* red-pencil note written into the page, right above what it marks up */
 .note--margin {
-  position: absolute; top: .2rem;
-  right: calc(100% + clamp(2rem, 4vw, 3.5rem) + 1.25rem);
-  width: 9.5rem;
-  font-size: 1.1rem; line-height: 1.3;
-  transform: rotate(-2deg);
-}
-.note--margin::after { /* a short pencil tick pointing at the paragraph */
-  content: ""; position: absolute; top: .7rem; right: -1.1rem; width: .8rem; height: 2px;
-  background: var(--red-pencil); border-radius: 2px; transform: rotate(8deg);
+  display: block; max-width: 30rem;
+  margin: 0 0 1.1rem -.35rem; padding: .1rem 0 .1rem .95rem;
+  border-left: 2.5px solid var(--red-pencil);
+  font-size: 1.2rem; line-height: 1.35;
+  transform: rotate(-.8deg);
 }
 
 /* the pinned stage */
@@ -527,8 +526,9 @@ a.stage-zoom { text-decoration: none; }
 
 .stage-steps {
   list-style: none; margin: 0; padding: 0;
-  display: flex; flex-wrap: wrap; gap: .25rem 1.4rem;
-  font-size: .95rem; color: var(--graphite-soft);
+  display: flex; flex-wrap: wrap; gap: .25rem 1.5rem;
+  padding-inline: .5rem !important;   /* room for the red-pencil ring on the first and last label */
+  font-size: 1.02rem; color: var(--graphite-soft);
   counter-reset: step;
 }
 .stage-steps li { position: relative; counter-increment: step; padding: .15rem .1rem; }
@@ -570,7 +570,7 @@ html:not(.js) .stage-fig figcaption { display: block; margin-top: .5rem; }
 html:not(.js) .stage-bar { display: none; }
 
 .stage-bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 44px; }
-.stage-cap { margin: 0; font-size: 1rem; }
+.stage-cap { margin: 0; font-size: 1.05rem; }
 .stage-zoom {
   flex: none; display: inline-flex; align-items: center; gap: .4rem;
   min-height: 44px; padding: 0 .9rem;
@@ -592,12 +592,6 @@ html:not(.js) .stage-bar { display: none; }
 
 /* narrower screens: notes come into the page, under a red rule */
 @media (max-width: 1100px) {
-  .book { margin-left: 0; }
-  .note--margin {
-    position: static; width: auto; transform: none;
-    margin: 0 0 1rem; padding-left: .9rem; border-left: 2px solid var(--red-pencil);
-  }
-  .note--margin::after { display: none; }
   .spread-head { grid-template-columns: 1fr; }
 }
 
@@ -607,9 +601,9 @@ html:not(.js) .stage-bar { display: none; }
   .book::before { display: none; }
   .page--stage { order: -1; position: sticky; top: 0; z-index: 3; box-shadow: 0 10px 14px -12px rgba(43, 42, 40, .35); }
   .stage { position: static; height: 46svh; padding: .75rem .9rem .4rem; gap: .5rem; }
-  .stage-steps { font-size: .8rem; gap: .15rem .45rem; flex-wrap: nowrap; white-space: nowrap; }
+  .stage-steps { font-size: .76rem; gap: .15rem .4rem; flex-wrap: nowrap; white-space: nowrap; padding-inline: .3rem !important; }
   .stage-steps li::after { inset: -.25rem -.2rem; }
-  .stage-steps:has(li:nth-child(5)) { font-size: .76rem; } /* five-step journeys still fit on one line */
+  .stage-steps:has(li:nth-child(5)) { font-size: .7rem; } /* five-step journeys still fit on one line */
   .stage-cap { font-size: .9rem; }
   .page--text { box-shadow: none; padding-top: 1.75rem; }
   .beat { margin-bottom: 3.5rem; }
