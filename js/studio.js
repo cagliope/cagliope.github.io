@@ -139,7 +139,7 @@
     function setFace(f) {
       flipped = f;
       flipRoot.classList.toggle('is-flipped', f);
-      btn.textContent = f ? 'Turn it back' : 'Turn it over';
+      btn.querySelector('.canvas-turn-label').textContent = f ? 'Turn it back' : 'Turn it over';
       // only the side facing you is read out and reachable
       back.inert = !f; back.setAttribute('aria-hidden', String(!f));
       front.inert = f; front.setAttribute('aria-hidden', String(f));

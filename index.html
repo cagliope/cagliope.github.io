@@ -67,7 +67,11 @@
         <p class="canvas-inscription">I create products that are <span class="nowrap">user-centered</span> and <span class="nowrap">AI-empowered</span>.</p>
       </div>
       </div>
-      <button class="canvas-turn" type="button" data-flip>Turn it over</button>
+      <!-- the flip control lives on the canvas: a turn icon whose label shows as a tooltip -->
+      <button class="canvas-turn" type="button" data-flip>
+        <span class="canvas-turn-icon" aria-hidden="true">&#x21BB;</span>
+        <span class="canvas-turn-label">Turn it over</span>
+      </button>
       <figcaption class="note note--hero">
         <svg class="note-arrow" viewBox="0 0 80 60" aria-hidden="true" focusable="false"><path d="M10 54 C 16 34, 34 16, 66 8 M66 8 L 53 4 M66 8 L 57 18"/></svg>
         <span class="note-text">The Designer behind the Art.</span>

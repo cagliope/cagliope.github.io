@@ -217,17 +217,41 @@ a { color: var(--ultramarine); text-underline-offset: .18em; text-decoration-thi
   clip-path: polygon(4% 8%, 12% 0, 100% 6%, 96% 35%, 100% 70%, 95% 100%, 0 92%, 4% 60%, 0 30%);
 }
 
+/* the flip control sits on the canvas's top-right corner and doesn't turn with it.
+   A round turn icon; its label slides out as a tooltip on hover or keyboard focus,
+   and stays visible on touch screens, which have no hover. */
 .canvas-turn {
-  position: absolute; right: -.25rem; top: calc(100% + .7rem);
-  min-height: 44px; padding: 0 1rem;
-  display: inline-flex; align-items: center; gap: .45rem;
-  font: inherit; font-size: .95rem; color: var(--graphite);
-  background: var(--coldpress); border: 1.5px solid var(--graphite); border-radius: 999px;
+  position: absolute; z-index: 3; top: .6rem; right: .6rem;
+  display: flex; align-items: center; justify-content: flex-end;
+  min-width: 44px; min-height: 44px; padding: 0;
+  font: inherit; color: var(--graphite);
+  background: none; border: 0;
   cursor: pointer; touch-action: manipulation;
-  transition: transform 120ms var(--ease-out);
 }
-.canvas-turn::before { content: "\21BB"; font-size: 1.05rem; line-height: 1; }
-.canvas-turn:active { transform: scale(.97); }
+.canvas-turn-icon {
+  order: 2; display: grid; place-items: center; width: 40px; height: 40px;
+  font-size: 1.25rem; line-height: 1;
+  background: var(--coldpress); border: 1.5px solid var(--graphite); border-radius: 50%;
+  box-shadow: 0 6px 10px -6px rgba(0, 0, 0, .55);
+  transition: transform 140ms var(--ease-out);
+}
+.canvas-turn-label {
+  order: 1; margin-right: .4rem; padding: .3rem .65rem;
+  font-size: .9rem; white-space: nowrap;
+  background: var(--graphite); color: var(--coldpress); border-radius: 6px;
+  opacity: 0; transform: translateX(6px);
+  transition: opacity 160ms ease, transform 160ms var(--ease-out);
+  pointer-events: none;
+}
+.canvas-turn:focus-visible { outline: none; }
+.canvas-turn:focus-visible .canvas-turn-icon { outline: 2px solid var(--ultramarine); outline-offset: 3px; }
+.canvas-turn:focus-visible .canvas-turn-label { opacity: 1; transform: none; }
+@media (hover: hover) and (pointer: fine) {
+  .hero-canvas:hover .canvas-turn-label { opacity: 1; transform: none; }
+  .canvas-turn:hover .canvas-turn-icon { transform: rotate(-30deg); }
+}
+@media (hover: none) { .canvas-turn-label { opacity: 1; transform: none; } }
+.canvas-turn:active .canvas-turn-icon { transform: scale(.94); }
 
 @media (prefers-reduced-motion: reduce) {
   /* no spin: the two sides crossfade in place */
@@ -237,7 +261,8 @@ a { color: var(--ultramarine); text-underline-offset: .18em; text-decoration-thi
   .canvas-front { transition: opacity 200ms ease; }
   .hero-canvas.is-flipped .canvas-back { opacity: 1; }
   .hero-canvas.is-flipped .canvas-front { opacity: 0; }
-  .canvas-turn { transition: none; }
+  .canvas-turn-icon, .canvas-turn-label { transition: none; }
+  .canvas-turn:hover .canvas-turn-icon { transform: none; }
 }
 
 .portrait { position: relative; aspect-ratio: 668 / 980; }
@@ -250,7 +275,7 @@ a { color: var(--ultramarine); text-underline-offset: .18em; text-decoration-thi
   display: flex; align-items: flex-end; gap: .3rem;
 }
 .note--hero .note-arrow { width: 52px; flex: none; margin-bottom: .55rem; }
-.note--hero .note-text { max-width: 11rem; text-wrap: balance; }   /* two short lines, clear of the Turn it over button */
+.note--hero .note-text { text-wrap: balance; }
 
 /* ---------- hero motion (JS present) ----------
    Lead: the line drawing draws in (4 overlapping pencil passes).
@@ -294,8 +319,8 @@ a { color: var(--ultramarine); text-underline-offset: .18em; text-decoration-thi
   /* the drawing leads on a phone too: it sits above the name so the draw-in is seen */
   .hero-sheet { order: -1; width: min(60vw, 300px); --face-pad: 14px; justify-self: end; margin: 1.25rem 4vw 2.5rem 0; }
   .note--hero { left: -2.5rem; }
-  .canvas-turn { top: calc(100% + 6.4rem); right: 0; white-space: nowrap; } /* its own line, under the note */
-  .hero-sheet { margin-bottom: 8rem; }
+  .hero-sheet { margin-bottom: 5.5rem; }   /* room for the two-line note under the canvas */
+  .note--hero .note-text { max-width: 11rem; }
   .canvas-back { box-shadow: inset 0 0 0 9px #B88F5E, inset 0 0 0 10px rgba(43, 42, 40, .25), inset 0 0 16px 10px rgba(43, 42, 40, .25), 5px 6px 0 -1px #D6CCB6, 0 26px 34px -22px rgba(43, 42, 40, .5); }
   .hero { padding-bottom: 5rem; }
   .masthead { justify-content: flex-start; }
