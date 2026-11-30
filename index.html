@@ -9,7 +9,7 @@
 <script>document.documentElement.classList.add('js')</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,600;1,400&family=Kalam:wght@400&family=Permanent+Marker&family=Young+Serif&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,600;1,400&family=Kalam:wght@400&family=Pacifico&family=Young+Serif&display=swap">
 <link rel="preload" as="image" href="img/portrait-line.webp">
 <link rel="stylesheet" href="css/studio.css">
 </head>
@@ -32,48 +32,135 @@
   <!-- HERO: the lesson begins -->
   <section class="hero" aria-labelledby="hero-name">
     <div class="hero-copy">
-      <h1 id="hero-name" class="hero-name"><span>Cameron</span> <span>Glenn</span></h1>
-      <p class="hero-lede"><span class="phrase">I teach people to create,</span> <span class="phrase">and I design to make their creations worth&nbsp;using.</span></p>
-      <p class="hero-meta">Based in Beaumont, Texas. I create in English and Spanish.</p>
-      <p class="hero-hint">Tap the brick wall to spray it. Pick a color from the spray can in the corner.</p>
+      <!-- the name: a puffy, airbrushed script sticker on the brick, solid black, glowing yellow like a neon sign -->
+      <div class="hero-name-wrap">
+      <h1 id="hero-name" class="hero-name">
+        <span class="sr-only">Cameron Glenn</span>
+        <svg class="name-sticker" viewBox="0 0 640 340" aria-hidden="true" focusable="false">
+          <defs>
+            <!-- the lettering: solid black -->
+            <linearGradient id="rgb-air" x1="0" y1="0" x2="1" y2=".35">
+              <stop offset="0" stop-color="#1E1D1B"/>
+              <stop offset="1" stop-color="#1E1D1B"/>
+            </linearGradient>
+            <linearGradient id="puff-shine" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#fff" stop-opacity=".7"/>
+              <stop offset=".42" stop-color="#fff" stop-opacity=".12"/>
+              <stop offset=".6" stop-color="#fff" stop-opacity="0"/>
+            </linearGradient>
+            <linearGradient id="puff-shade" x1="0" y1="0" x2="0" y2="1">
+              <stop offset=".55" stop-color="#14123a" stop-opacity="0"/>
+              <stop offset="1" stop-color="#14123a" stop-opacity=".28"/>
+            </linearGradient>
+            <filter id="air-soft" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="1.2"/></filter>
+            <filter id="lift" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#000" flood-opacity=".35"/></filter>
+            <!-- the neon: warm yellow light -->
+            <linearGradient id="neon-air" x1="0" y1="0" x2="1" y2=".35">
+              <stop offset="0" stop-color="#FFD84D"/>
+              <stop offset="1" stop-color="#FFC21A"/>
+            </linearGradient>
+            <!-- neon: a wide bloom and a tighter glow of the same red-to-ultramarine light -->
+            <filter id="neon-wide" x="-25%" y="-40%" width="150%" height="180%"><feGaussianBlur stdDeviation="20"/></filter>
+            <filter id="neon-tight" x="-15%" y="-25%" width="130%" height="150%"><feGaussianBlur stdDeviation="5"/></filter>
+          </defs>
+          <g class="name-glow" font-family="Pacifico, 'Brush Script MT', cursive" font-size="140" fill="none" stroke="url(#neon-air)" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+              <text x="22" y="158" stroke-width="56" filter="url(#neon-wide)">Cameron</text>
+              <text x="104" y="306" stroke-width="56" filter="url(#neon-wide)">Glenn</text>
+              <text x="22" y="158" stroke-width="38" filter="url(#neon-tight)">Cameron</text>
+              <text x="104" y="306" stroke-width="38" filter="url(#neon-tight)">Glenn</text>
+            </g>
+          <g class="name-letters" filter="url(#lift)">
+            <!-- die-cut sticker edge: a thin dark rim, then the white border -->
+            <g font-family="Pacifico, 'Brush Script MT', cursive" font-size="140" stroke-linejoin="round" stroke-linecap="round">
+              <text x="22" y="158" stroke="#1E1D1B" stroke-width="30" fill="#1E1D1B">Cameron</text>
+              <text x="104" y="306" stroke="#1E1D1B" stroke-width="30" fill="#1E1D1B">Glenn</text>
+              <text x="22" y="158" stroke="#FBF9F4" stroke-width="24" fill="#FBF9F4">Cameron</text>
+              <text x="104" y="306" stroke="#FBF9F4" stroke-width="24" fill="#FBF9F4">Glenn</text>
+              <text x="22" y="158" fill="url(#rgb-air)" filter="url(#air-soft)">Cameron</text>
+              <text x="104" y="306" fill="url(#rgb-air)" filter="url(#air-soft)">Glenn</text>
+              <text x="22" y="158" fill="url(#puff-shine)">Cameron</text>
+              <text x="104" y="306" fill="url(#puff-shine)">Glenn</text>
+              <text x="22" y="158" fill="url(#puff-shade)">Cameron</text>
+              <text x="104" y="306" fill="url(#puff-shade)">Glenn</text>
+            </g>
+          </g>
+        </svg>
+      </h1>
+      <!-- a gold foil honors seal, stamped beside the name; it opens the CV -->
+      <a class="honors-seal" href="#cv">
+        <span class="sr-only">Bachelor of Science in User Experience, Arizona State University, Summa Cum Laude. See my CV.</span>
+        <svg viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="foil" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#F8E39A"/>
+              <stop offset=".35" stop-color="#DDAA2C"/>
+              <stop offset=".6" stop-color="#F3D06A"/>
+              <stop offset="1" stop-color="#A8740E"/>
+            </linearGradient>
+            <path id="seal-rim" d="M100 100 m-68 0 a68 68 0 1 1 136 0 a68 68 0 1 1 -136 0"/>
+            <clipPath id="seal-clip"><circle cx="100" cy="100" r="96"/></clipPath>
+          </defs>
+          <!-- scalloped edge: round dots of foil around the disc -->
+          <circle cx="100" cy="100" r="89" fill="url(#foil)" stroke="url(#foil)" stroke-width="14" stroke-linecap="round" stroke-dasharray="0 17.48"/>
+          <circle cx="100" cy="100" r="84" fill="none" stroke="#8A5E08" stroke-opacity=".45" stroke-width="1.5"/>
+          <circle cx="100" cy="100" r="58" fill="none" stroke="#8A5E08" stroke-opacity=".55" stroke-width="1.5"/>
+          <text class="seal-rim-text" fill="#5A3C06" font-size="13" font-weight="700" letter-spacing="1">
+            <textPath href="#seal-rim" startOffset="0" textLength="424" lengthAdjust="spacing">ARIZONA STATE UNIVERSITY ★ B.S. USER EXPERIENCE ★</textPath>
+          </text>
+          <g fill="#4A3105" font-family="Pacifico, 'Brush Script MT', cursive" text-anchor="middle">
+            <text x="100" y="94" font-size="25">Summa</text>
+            <text x="100" y="126" font-size="21">Cum Laude</text>
+          </g>
+          <g clip-path="url(#seal-clip)"><g transform="rotate(25 100 100)"><rect class="seal-shine" x="-60" y="-40" width="34" height="280" fill="#fff" opacity=".55"/></g></g>
+        </svg>
+      </a>
+      </div>
+      <!-- the title: the smaller line of the same neon sign -->
+      <p class="hero-title">Product Designer &amp; UX/LLM Researcher</p>
+      <!-- the tagline stays readable, on a clean paper label -->
+      <div class="hero-label">
+        <p class="hero-lede"><span class="phrase">I teach people to create,</span> <span class="phrase">and I design to make their creations worth&nbsp;using.</span></p>
+        <p class="hero-meta">Based in Beaumont, Texas. I create in English and Spanish.</p>
+        <p class="hero-hint">Tap the brick wall to spray it. Pick a color from the spray can in the corner.</p>
+      </div>
     </div>
 
-    <figure class="hero-sheet hero-canvas" data-flip-root>
-      <div class="canvas-flip">
-      <div class="canvas-face canvas-front">
-      <div class="portrait" data-portrait>
-        <svg class="portrait-line" viewBox="0 0 668 980" aria-hidden="true" focusable="false">
-          <defs>
-            <mask id="draw-in" maskUnits="userSpaceOnUse" x="0" y="0" width="668" height="980">
-              <g fill="none" stroke="#fff" stroke-width="150" stroke-linecap="round" stroke-linejoin="round">
-                <path class="pass" style="--d:0ms"   pathLength="1" d="M40 40 L640 90 L20 210 L650 250"/>
-                <path class="pass" style="--d:240ms" pathLength="1" d="M10 300 L660 340 L10 460 L660 500"/>
-                <path class="pass" style="--d:450ms" pathLength="1" d="M30 545 L640 585 L40 700 L630 725"/>
-                <path class="pass" style="--d:620ms" pathLength="1" d="M80 765 L600 805 L60 905 L620 960"/>
-              </g>
-            </mask>
-          </defs>
-          <image href="img/portrait-line.webp" width="668" height="980" mask="url(#draw-in)"/>
-        </svg>
-        <img class="portrait-color" src="img/portrait-color.webp" width="668" height="980"
-             alt="Illustrated self portrait of Cameron Glenn: an oval face looking up with blue eyes, wavy brown hair, a white collar and grey sneakers">
+    <!-- HERO STICKERS: a sticker of the drawing slapped over a photo sticker. Peel the corner to see the photo. -->
+    <figure class="hero-sheet sticker-stack" data-peel>
+      <div class="peel-area">
+        <div class="sticker sticker-photo" aria-hidden="true">
+          <img src="img/headshot.webp" width="800" height="1000" decoding="async"
+               alt="Photo of Cameron Glenn smiling, with wavy auburn hair and a moustache, wearing a blue polo shirt">
+          <p class="sticker-quote">I create products that are <span class="nowrap">user-centered</span> and <span class="nowrap">AI-empowered</span>.</p>
+        </div>
+        <div class="sticker sticker-draw">
+          <div class="canvas-front">
+            <div class="portrait" data-portrait>
+              <svg class="portrait-line" viewBox="0 0 668 980" aria-hidden="true" focusable="false">
+                <defs>
+                  <mask id="draw-in" maskUnits="userSpaceOnUse" x="0" y="0" width="668" height="980">
+                    <g fill="none" stroke="#fff" stroke-width="150" stroke-linecap="round" stroke-linejoin="round">
+                      <path class="pass" style="--d:0ms"   pathLength="1" d="M40 40 L640 90 L20 210 L650 250"/>
+                      <path class="pass" style="--d:240ms" pathLength="1" d="M10 300 L660 340 L10 460 L660 500"/>
+                      <path class="pass" style="--d:450ms" pathLength="1" d="M30 545 L640 585 L40 700 L630 725"/>
+                      <path class="pass" style="--d:620ms" pathLength="1" d="M80 765 L600 805 L60 905 L620 960"/>
+                    </g>
+                  </mask>
+                </defs>
+                <image href="img/portrait-line.webp" width="668" height="980" mask="url(#draw-in)"/>
+              </svg>
+              <img class="portrait-color" src="img/portrait-color.webp" width="668" height="980"
+                   alt="Illustrated self portrait of Cameron Glenn: an oval face looking up with blue eyes, wavy brown hair, a white collar and grey sneakers">
+            </div>
+          </div>
+        </div>
+        <div class="sticker-flap" aria-hidden="true"></div>
+        <span class="peel-grip" aria-hidden="true"></span>
       </div>
-      </div>
-      <!-- the photo side: the headshot sprayed onto the wall, then the quote tagged under it -->
-      <div class="stencil" aria-hidden="true" inert>
-        <img class="mural-photo" src="img/headshot.webp" width="800" height="1000" decoding="async"
-             alt="Photo of Cameron Glenn smiling, with wavy auburn hair and a moustache, wearing a blue polo shirt">
-        <p class="stencil-tag">I create products that are <span class="nowrap">user-centered</span> and <span class="nowrap">AI-empowered</span>.</p>
-        <img class="stencil-can" src="img/paint-can-still.png" width="128" height="128" alt="">
-      </div>
-      </div>
-      <!-- small marks already on the wall around the paste-up -->
-      <svg class="wall-mark wall-mark--star" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path d="M20 3l4.6 10.6 11.4 1-8.7 7.5 2.7 11.2L20 27.3 10 33.3l2.7-11.2L4 14.6l11.4-1z"/></svg>
-      <svg class="wall-mark wall-mark--crown" viewBox="0 0 60 36" aria-hidden="true" focusable="false"><path d="M4 30 L8 8 L20 22 L30 4 L40 22 L52 8 L56 30 Z"/></svg>
-      <!-- the toggle sits in the top-right corner; its label shows as a tooltip -->
-      <button class="canvas-turn" type="button" data-flip>
-        <span class="canvas-turn-icon" aria-hidden="true">&#x21BB;</span>
-        <span class="canvas-turn-label">Show the photo</span>
+      <!-- keyboard and one-tap way to peel; its label shows as a tooltip -->
+      <button class="canvas-turn peel-btn" type="button" data-peel-toggle aria-pressed="false">
+        <span class="canvas-turn-icon" aria-hidden="true">&#x21BA;</span>
+        <span class="canvas-turn-label">Peel the sticker</span>
       </button>
       <figcaption class="note note--hero">
         <svg class="note-arrow" viewBox="0 0 80 60" aria-hidden="true" focusable="false"><path d="M10 54 C 16 34, 34 16, 66 8 M66 8 L 53 4 M66 8 L 57 18"/></svg>

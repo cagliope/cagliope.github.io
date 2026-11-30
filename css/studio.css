@@ -132,10 +132,11 @@ a { color: var(--ultramarine); text-underline-offset: .18em; text-decoration-thi
    HERO
    ========================================================== */
 .hero {
+  overflow-x: clip;   /* overspray past the screen edge never causes sideways scroll */
   min-height: calc(100svh - 56px);
   padding: clamp(1.5rem, 5vh, 4rem) var(--gutter) clamp(3rem, 8vh, 6rem);
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, .65fr);   /* the name sticker gets the room */
   align-items: center;
   gap: clamp(2rem, 5vw, 6rem);
   max-width: 1440px; margin: 0 auto;
@@ -161,54 +162,65 @@ a { color: var(--ultramarine); text-underline-offset: .18em; text-decoration-thi
 .hero-roles { margin: 0 0 1.4rem; max-width: var(--measure); }
 .hero-meta  { margin: 0; color: var(--graphite-soft); font-size: 1rem; }
 
-/* graffiti straight on the brick: the drawing on one side of the toggle, the headshot on the other */
+/* the portrait stickers: the drawing slapped over a photo of Cameron.
+   Peel the drawing's corner and it folds back along a real crease, showing its backing. */
 .hero-sheet {
   position: relative; margin: 0;
   justify-self: center;
-  width: min(100%, 440px);
-  transform: rotate(-1.2deg);
-  --face-pad: clamp(18px, 3vw, 34px);
+  width: min(100%, 420px);
+  transform: rotate(2.5deg);
 }
-.canvas-flip { position: relative; display: grid; cursor: pointer; }
-.canvas-face { grid-area: 1 / 1; padding: var(--face-pad); }
-/* no paper: the drawing's background is already transparent, so it reads as painted on the wall.
-   Its pencil stage becomes a white spray outline, the way a piece is sketched before it's filled. */
-.canvas-front .portrait-line { filter: brightness(0) invert(1); }
-.canvas-front .portrait-color { filter: drop-shadow(2px 3px 0 rgba(0, 0, 0, .28)); }
+.peel-area { position: relative; }
+.sticker {
+  border-radius: 18px;
+  background: #FBF9F4;
+  box-shadow: 0 0 0 1.5px rgba(30, 29, 27, .55), 0 14px 22px -12px rgba(0, 0, 0, .55);
+}
+/* the drawing sticker sets the size; the photo sticker sits exactly underneath it */
+.sticker-draw { position: relative; z-index: 2; padding: 16px; touch-action: pan-y; }
+.sticker-photo {
+  position: absolute; inset: 0; z-index: 1;
+  display: flex; flex-direction: column; align-items: center; gap: .6rem;
+  padding: 16px 16px 14px;
+}
+.sticker-photo img { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 10px; }
+.sticker-quote {
+  margin: 0; max-width: 92%;
+  font-family: var(--f-hand); font-size: clamp(1.05rem, 1.6vw, 1.3rem); line-height: 1.25;
+  color: var(--red-pencil); text-align: center; text-wrap: balance;
+  transform: rotate(-1.5deg);
+}
+/* the back of the peeled part: plain sticker backing, with a soft shadow where it lifts */
+.sticker-flap {
+  position: absolute; inset: 0; z-index: 3; pointer-events: none;
+  background: linear-gradient(135deg, #E9E4D8, #F7F4EC 60%, #DCD5C6);
+  clip-path: polygon(100% 100%, 100% 100%, 100% 100%);
+  filter: drop-shadow(-4px -4px 6px rgba(0, 0, 0, .25));
+}
+/* a lifted corner that says "peel me": bottom right */
+.peel-grip {
+  position: absolute; z-index: 4; right: 0; bottom: 0; width: 64px; height: 64px;
+  cursor: grab; touch-action: none;
+}
+.peel-grip::before {   /* the curl, sitting just off the paper */
+  content: ""; position: absolute; right: 0; bottom: 0; width: 34px; height: 34px;
+  background: linear-gradient(135deg, transparent 50%, #E3DDCF 50%, #F7F4EC 75%);
+  border-radius: 0 0 18px 0;
+  box-shadow: -2px -2px 4px rgba(0, 0, 0, .18);
+  transition: transform 160ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) { .peel-area:hover .peel-grip::before { transform: scale(1.18); transform-origin: bottom right; } }
+.sticker-stack.is-peeling .peel-grip::before, .sticker-stack.is-peeled .peel-grip::before { opacity: 0; }
+.sticker-stack.is-peeled .peel-grip { pointer-events: none; }
+/* once it's fully off, nothing of the drawing sticker is left on the wall */
+.sticker-stack.is-peeled:not(.is-peeling) .sticker-draw,
+.sticker-stack.is-peeled:not(.is-peeling) .sticker-flap { visibility: hidden; }
 
-/* --- the photo side --- */
-.stencil { position: absolute; inset: 0; visibility: hidden; pointer-events: none; }
-.hero-canvas.is-sprayed .stencil { visibility: visible; }
-/* the real headshot, unfiltered, with sprayed edges so it sits on the brick like a mural */
-.mural-photo {
-  position: absolute; left: 8%; right: 8%; top: 4%; width: 84%; height: auto; aspect-ratio: 4 / 5;
-  -webkit-mask: url(../img/stencil-block.webp) center / 100% 100% no-repeat; mask: url(../img/stencil-block.webp) center / 100% 100% no-repeat;
-  clip-path: inset(0 100% 0 0);   /* sprays on left to right */
-}
-/* the tag: hand-sprayed in white with a dark drop, so it reads on the brick (well over 4.5:1) */
-.stencil-tag {
-  position: absolute; left: 5%; right: 5%; bottom: 2%; margin: 0;
-  font-family: "Permanent Marker", var(--f-hand); font-size: clamp(1.05rem, 1.75vw, 1.35rem); line-height: 1.2;
-  color: #FBF9F4; text-align: center; text-wrap: balance;
-  text-shadow: 2px 2px 0 #1E1D1B, 0 0 6px rgba(251, 249, 244, .35);
-  transform: rotate(-3deg);
-  clip-path: inset(-20% 100% -20% 0);
-}
-.stencil-can { position: absolute; left: 0; top: 0; width: 34%; height: auto; opacity: 0; pointer-events: none; }
-
-/* little marks already on the brick beside the piece */
-.wall-mark { position: absolute; z-index: -1; pointer-events: none; }
-.wall-mark--star { width: 46px; left: -40px; top: 12%; fill: var(--cad-yellow); transform: rotate(-12deg); opacity: .9; }
-.wall-mark--crown { width: 64px; right: -50px; bottom: 22%; fill: none; stroke: #FBF9F4; stroke-width: 3.5; stroke-linejoin: round; transform: rotate(8deg); opacity: .85; }
+.peel-btn .canvas-turn-icon { font-size: 1.2rem; }
 
 @media (prefers-reduced-motion: reduce) {
-  /* no spraying: the two sides crossfade in place */
-  .mural-photo, .stencil-tag { clip-path: none; }
-  .stencil { opacity: 0; transition: opacity 200ms ease, visibility 0s 200ms; }
-  .hero-canvas.is-sprayed .stencil { opacity: 1; transition: opacity 200ms ease; }
-  .canvas-front { transition: opacity 200ms ease; }
-  .hero-canvas.is-sprayed .canvas-front { opacity: 0; }
-  .stencil-can { display: none; }
+  .sticker-draw { transition: opacity 200ms ease; }
+  .peel-grip::before { transition: none; }
 }
 
 .card-photo::before { /* tape holding the photo */
@@ -310,14 +322,11 @@ a { color: var(--ultramarine); text-underline-offset: .18em; text-decoration-thi
     padding-top: .5rem;
   }
   /* the drawing leads on a phone too: it sits above the name so the draw-in is seen */
-  .hero-sheet { order: -1; width: min(60vw, 300px); --face-pad: 14px; justify-self: end; margin: 1.25rem 4vw 2.5rem 0; }
+  .hero-sheet { order: -1; width: min(64vw, 300px); justify-self: end; margin: 1.25rem 5vw 5.5rem 0; }
   .note--hero { left: -2.5rem; }
-  .hero-sheet { margin-bottom: 5.5rem; }   /* room for the two-line note under the canvas */
   .note--hero .note-text { max-width: 11rem; }
-  .mural-photo { left: 12%; right: 12%; width: 76%; top: 3%; }
-  .stencil-tag { font-size: .95rem; bottom: 3%; }
-  .wall-mark--star { left: -30px; width: 36px; }
-  .wall-mark--crown { right: -34px; width: 48px; }
+  .sticker-draw, .sticker-photo { padding: 10px; }
+  .sticker-quote { font-size: 1rem; }
   .hero { padding-bottom: 5rem; }
   .masthead { justify-content: flex-start; }
 }
@@ -1002,21 +1011,71 @@ body { cursor: crosshair; }   /* the real cursor stays; it just reads as "you ca
   box-shadow: 0 0 0 1px rgba(43, 42, 40, .12), 0 24px 40px -18px rgba(0, 0, 0, .55);
 }
 
-/* paper pasted on the brick: hero copy, contact copy, nav, notes, footer */
-.hero-copy, .contact-copy {
+/* paper pasted on the brick: the hero's tagline label, contact copy, nav, notes, footer */
+.hero-label, .contact-copy {
   position: relative;
   padding: clamp(1.5rem, 3.5vw, 3rem) clamp(1.25rem, 3.5vw, 3rem);
   background: var(--newsprint) var(--fibre);
   box-shadow: 0 1px 0 rgba(43, 42, 40, .12), 0 22px 30px -18px rgba(0, 0, 0, .55);
 }
-.hero-copy { transform: rotate(-.6deg); container-type: inline-size; text-align: center; }
-/* the name is sized to the poster it's printed on, so "Cameron" never runs off the paper */
-.hero-copy .hero-name { font-size: min(9.5rem, 21.5cqi); }
-.hero-copy .hero-lede, .hero-copy .hero-roles { margin-inline: auto; }
-.hero-copy .hero-lede { max-width: 34ch; }
-.hero-copy .hero-roles { max-width: 60ch; text-wrap: balance; }
+/* the hero: the name sticker sits straight on the brick, the tagline on a label below it */
+.hero-copy { position: relative; display: grid; gap: clamp(.5rem, 2vh, 1.25rem); }
+.hero-copy .hero-name { margin: 0; line-height: 1; }
+.name-sticker { width: 100%; max-width: 780px; height: auto; overflow: visible; }
+/* neon: the glow adds light to the brick, and now and then the sign stutters like an old tube.
+   Steady most of the time; one quick double flicker every seven seconds. */
+.name-glow { mix-blend-mode: screen; opacity: 1; animation: neon-flicker 7s linear 1.5s infinite; }
+@keyframes neon-flicker {
+  0%, 58%, 63.5%, 100% { opacity: 1; }
+  59%   { opacity: .35; }
+  59.8% { opacity: .9; }
+  60.6% { opacity: .2; }
+  61.6% { opacity: .85; }
+  62.4% { opacity: .55; }
+}
+@media (prefers-reduced-motion: reduce) { .name-glow { animation: none; } }   /* a steady glow, no flicker */
+
+/* the title: the smaller line of the same neon sign, spaced out under the name.
+   Pale yellow light on the brick, about 5.7:1. Steady: only the name flickers. */
+.hero-title {
+  margin: clamp(1.4rem, 3.2vw, 2.4rem) 0 1rem; text-align: center; text-wrap: balance;
+  font-family: var(--f-text); font-weight: 600; font-size: clamp(1rem, 1.6vw, 1.3rem);
+  text-transform: uppercase; letter-spacing: .2em; line-height: 1.5;
+  color: #FFF4C2;
+  text-shadow: 0 0 2px #FFE680, 0 0 8px #FFD23F, 0 0 18px rgba(255, 194, 26, .75), 0 1px 2px rgba(0, 0, 0, .5);
+}
+.hero-label { padding: 1.25rem clamp(1.25rem, 3vw, 2rem) 1.1rem; transform: rotate(-.8deg); text-align: center; max-width: 34rem; justify-self: center; }
+.hero-label .hero-lede { margin-inline: auto; max-width: 34ch; }
+.hero-copy .hero-label::before { left: auto; right: 2rem; width: 80px; transform: rotate(4deg); }   /* tape on the corner, clear of the title */
+/* the gold foil honors seal, stamped in the space right of "Glenn"; sized off the name so it scales with it */
+.hero-name-wrap { position: relative; }
+.honors-seal {
+  position: absolute; z-index: 2; margin: 0;
+  left: 73%; top: 47%; width: max(25%, 104px); aspect-ratio: 1;
+  transform: rotate(-10deg);
+  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .35));
+  border-radius: 50%;
+  transition: transform 160ms var(--ease-out);
+}
+.honors-seal svg { display: block; width: 100%; height: 100%; overflow: visible; }
+@media (hover: hover) and (pointer: fine) {
+  .honors-seal:hover { transform: rotate(-6deg) scale(1.05); }   /* lifts a touch: it's a link */
+}
+.honors-seal:active { transform: rotate(-10deg) scale(.97); }
+.honors-seal:focus-visible { outline: 3px solid var(--ultramarine); outline-offset: 4px; }
+.seal-rim-text { font-family: var(--f-text); }
+/* a gleam of light crosses the foil, then rests: 1.1s sweep every 5s */
+.seal-shine { animation: seal-gleam 5s linear 1.4s infinite both; }
+@keyframes seal-gleam {
+  0% { transform: translateX(0); animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1); }
+  22%, 100% { transform: translateX(300px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .seal-shine { animation: none; opacity: 0; }
+  .honors-seal { transition: none; }
+}
 .contact-copy { transform: rotate(.5deg); }
-.hero-copy::before, .contact-copy::before {
+.hero-label::before, .contact-copy::before {
   content: ""; position: absolute; top: -12px; left: 2.5rem; width: 110px; height: 28px;
   background: var(--tape); transform: rotate(-5deg);
   clip-path: polygon(3% 8%, 9% 0, 15% 10%, 22% 2%, 100% 4%, 97% 22%, 100% 40%, 96% 62%, 100% 82%, 95% 100%, 0 96%, 4% 74%, 0 52%, 5% 30%);
@@ -1114,8 +1173,9 @@ body { cursor: crosshair; }   /* the real cursor stays; it just reads as "you ca
   .cherub { transition: none; }
 }
 @media (max-width: 760px) {
-  .hero-copy, .contact-copy { padding: 1.4rem 1.1rem; }
-  .hero-copy .hero-lede { font-size: 1.32rem; }   /* each phrase fits in two even lines */
+  .hero-label, .contact-copy { padding: 1.4rem 1.1rem; }
+  .honors-seal { left: auto; right: 0; top: 50%; width: 100px; }   /* tucked against the edge, half on the "n" like a slapped sticker */
+  .hero-label .hero-lede { font-size: 1.32rem; }   /* each phrase fits in two even lines */
   .cherub-dock { --dock: 92px; }
 }
 

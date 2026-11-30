@@ -129,72 +129,118 @@
     });
   })();
 
-  /* ---------- HERO GRAFFITI: toggle between the drawing and the headshot ----------
-     Showing the photo: the CG can sprays the headshot onto the brick (left to right) while
-     the drawing fades under it, then tags the quote. Going back plays the same thing in
-     reverse, a little faster. Tapping mid-way turns it around from wherever it is. */
-  var flipRoot = document.querySelector('[data-flip-root]');
-  if (flipRoot) (function () {
-    var btn = flipRoot.querySelector('[data-flip]');
+  /* ---------- HERO STICKERS: peel the drawing back to find the photo ----------
+     Drag the bottom-right corner: the sticker folds back along the crease between the corner and
+     your finger (the perpendicular bisector), and the backing shows on the flap. Past ~45% it comes
+     off; less and it snaps back. A tap, or the button, peels it (or sticks it back) in one go. */
+  var peelRoot = document.querySelector('[data-peel]');
+  if (peelRoot) (function () {
+    var area = peelRoot.querySelector('.peel-area');
+    var draw = peelRoot.querySelector('.sticker-draw');
+    var photo = peelRoot.querySelector('.sticker-photo');
+    var flap = peelRoot.querySelector('.sticker-flap');
+    var grip = peelRoot.querySelector('.peel-grip');
+    var btn = peelRoot.querySelector('[data-peel-toggle]');
     var label = btn.querySelector('.canvas-turn-label');
-    var face = flipRoot.querySelector('.canvas-flip');
-    var front = flipRoot.querySelector('.canvas-front');
-    var stencil = flipRoot.querySelector('.stencil');
-    var can = stencil.querySelector('.stencil-can');
-    var PASSES = [   // element, duration (ms), where the can rides (fraction of the piece's height)
-      ['.mural-photo', 640, .42],
-      ['.stencil-tag', 520, .9]
-    ];
-    var showing = false, anims = [];
+    var peeled = false, tween = 0, W = 0, H = 0, P = null;
 
-    function setReadable(photo) {
-      // only the side that's showing is read out and reachable
-      stencil.inert = !photo; stencil.setAttribute('aria-hidden', String(!photo));
-      front.setAttribute('aria-hidden', String(photo));
-      label.textContent = photo ? 'Show the drawing' : 'Show the photo';
+    function poly(pts) { return 'polygon(' + pts.map(function (p) { return p[0].toFixed(1) + 'px ' + p[1].toFixed(1) + 'px'; }).join(',') + ')'; }
+    // clip a polygon to the half-plane where side(x) <= 0 (Sutherland–Hodgman, one edge)
+    function clip(pts, side) {
+      var out = [];
+      for (var i = 0; i < pts.length; i++) {
+        var a = pts[i], b = pts[(i + 1) % pts.length], sa = side(a), sb = side(b);
+        if (sa <= 0) out.push(a);
+        if ((sa <= 0) !== (sb <= 0)) { var t = sa / (sa - sb); out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); }
+      }
+      return out;
     }
-    function build() {
-      var W = face.offsetWidth, H = face.offsetHeight, canW = W * .34, t = 0, total = 0;
-      PASSES.forEach(function (p) { total += p[1]; });
-      var frames = [], list = [];
-      PASSES.forEach(function (p) {
-        var el = stencil.querySelector(p[0]), tag = el.classList.contains('stencil-tag');
-        var y = H * p[2] - canW * .55;
-        frames.push({ offset: t / total, opacity: 1, transform: 'translate(' + (-canW * .45) + 'px,' + y + 'px) rotate(-8deg)' });
-        frames.push({ offset: (t + p[1]) / total, opacity: 1, transform: 'translate(' + (W - canW * .55) + 'px,' + (y - 6) + 'px) rotate(4deg)' });
-        list.push(el.animate(
-          [{ clipPath: tag ? 'inset(-20% 100% -20% 0)' : 'inset(0 100% 0 0)' },
-           { clipPath: tag ? 'inset(-20% 0 -20% 0)' : 'inset(0 0 0 0)' }],
-          { duration: p[1], delay: t, easing: 'linear', fill: 'both' }));
-        t += p[1];
-      });
-      frames[0].opacity = 0; frames[frames.length - 1].opacity = 0;   // the can arrives and leaves
-      list.push(can.animate(frames, { duration: total, easing: 'linear', fill: 'both' }));
-      // the drawing fades out under the first pass
-      list.push(front.animate([{ opacity: 1 }, { opacity: 0 }], { duration: PASSES[0][1], easing: 'linear', fill: 'both' }));
-      return list;
+    function render(p) {
+      P = p;
+      var C = [W, H], dx = C[0] - p[0], dy = C[1] - p[1], len = Math.hypot(dx, dy);
+      if (len < 1) { draw.style.clipPath = ''; flap.style.clipPath = 'polygon(0 0,0 0,0 0)'; return; }
+      var n = [dx / len, dy / len], M = [(C[0] + p[0]) / 2, (C[1] + p[1]) / 2];
+      var side = function (x) { return (x[0] - M[0]) * n[0] + (x[1] - M[1]) * n[1]; };
+      var rect = [[0, 0], [W, 0], [W, H], [0, H]];
+      var keep = clip(rect, side);
+      var gone = clip(rect, function (x) { return -side(x); });
+      var folded = gone.map(function (x) { var d = 2 * side(x); return [x[0] - d * n[0], x[1] - d * n[1]]; });
+      draw.style.clipPath = keep.length > 2 ? poly(keep) : 'polygon(0 0,0 0,0 0)';
+      flap.style.clipPath = folded.length > 2 ? poly(folded) : 'polygon(0 0,0 0,0 0)';
     }
-    function settle() {
-      Promise.all(anims.map(function (a) { return a.finished; })).then(function () {
-        if (!showing) {                                   // fully back on the drawing: tidy up
-          anims.forEach(function (a) { a.cancel(); });
-          anims = [];
-          flipRoot.classList.remove('is-sprayed');
-        }
-      }, function () {});
+    function measure() { W = draw.offsetWidth; H = draw.offsetHeight; }
+    function local(e) {
+      // undo the sticker's tilt so the crease follows the finger exactly
+      var r = area.getBoundingClientRect(), m = new DOMMatrix(getComputedStyle(peelRoot).transform);
+      var ang = Math.atan2(m.b, m.a), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      var x = e.clientX - cx, y = e.clientY - cy, c = Math.cos(-ang), s = Math.sin(-ang);
+      return [x * c - y * s + W / 2, x * s + y * c + H / 2];
     }
-    function toggle() {
-      showing = !showing;
-      setReadable(showing);
-      if (reduce.matches || !stencil.animate) { flipRoot.classList.toggle('is-sprayed', showing); return; }
-      if (showing) flipRoot.classList.add('is-sprayed');
-      if (!anims.length) anims = build();
-      // forward to show the photo; backward (a bit quicker) to return to the drawing
-      anims.forEach(function (a) { a.playbackRate = showing ? 1 : -1.5; a.play(); });
-      settle();
+    var OFF = function () { return [-W * .9, -H * .9]; };   // far enough that the whole sticker has folded away
+    function animateTo(to, ms, ease, done) {
+      cancelAnimationFrame(tween);
+      var from = P || [W, H], t0 = performance.now();
+      if (reduce.matches) { render(to); if (done) done(); return; }
+      (function step(now) {
+        var k = Math.min(1, (now - t0) / ms), e = ease(k);
+        render([from[0] + (to[0] - from[0]) * e, from[1] + (to[1] - from[1]) * e]);
+        if (k < 1) tween = requestAnimationFrame(step); else if (done) done();
+      })(t0);
     }
+    var easeOut = function (k) { return 1 - Math.pow(1 - k, 3); };
+    var easeInOut = function (k) { return k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; };
+
+    function setPeeled(on) {
+      peeled = on;
+      peelRoot.classList.toggle('is-peeled', on);
+      btn.setAttribute('aria-pressed', String(on));
+      label.textContent = on ? 'Stick it back' : 'Peel the sticker';
+      photo.setAttribute('aria-hidden', String(!on));
+      draw.setAttribute('aria-hidden', String(on));
+    }
+    function peelOff() {
+      measure(); peelRoot.classList.add('is-peeling'); setPeeled(true);
+      animateTo(OFF(), 650, easeInOut, function () { peelRoot.classList.remove('is-peeling'); });
+    }
+    function stickBack() {
+      measure(); peelRoot.classList.add('is-peeling'); setPeeled(false);
+      if (!P) P = OFF();
+      animateTo([W, H], 520, easeOut, function () { peelRoot.classList.remove('is-peeling'); render([W, H]); });
+    }
+    function toggle() { if (peeled) stickBack(); else peelOff(); }
+
+    // drag from the corner
+    var dragging = false, moved = false;
+    grip.addEventListener('pointerdown', function (e) {
+      if (peeled || e.button !== 0) return;
+      measure(); dragging = true; moved = false;
+      cancelAnimationFrame(tween);
+      try { grip.setPointerCapture(e.pointerId); } catch (err) {}
+      peelRoot.classList.add('is-peeling');
+      e.preventDefault();
+    });
+    grip.addEventListener('pointermove', function (e) {
+      if (!dragging) return;
+      moved = true;
+      var p = local(e);
+      render([Math.min(W, p[0]), Math.min(H, p[1])]);   // the corner can only travel inwards
+    });
+    function release() {
+      if (!dragging) return;
+      dragging = false;
+      if (!moved) { peelOff(); return; }                  // a tap on the corner peels it
+      var progress = P ? Math.hypot(W - P[0], H - P[1]) / Math.hypot(W, H) : 0;
+      if (progress > .45) peelOff();
+      else animateTo([W, H], 260, easeOut, function () { peelRoot.classList.remove('is-peeling'); });
+    }
+    grip.addEventListener('pointerup', release);
+    grip.addEventListener('pointercancel', release);
+
+    // a plain tap anywhere on the stickers toggles too; the button does the same for keyboards
+    area.addEventListener('click', function (e) { if (e.target !== grip) toggle(); });
     btn.addEventListener('click', toggle);
-    face.addEventListener('click', toggle);
+    window.addEventListener('resize', function () { if (!dragging) { measure(); render(peeled ? OFF() : [W, H]); } });
+    measure(); render([W, H]);
   })();
 
   /* ---------- LIGHTBOX: one native dialog for the whole site ---------- */
