@@ -1,0 +1,544 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Second Nature prototype: Cameron Glenn</title>
+<meta name="description" content="A working prototype of Second Nature, a CGM dashboard with Gaia, an AI companion. Not for clinical use.">
+<meta name="theme-color" content="#EAE4D3">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600&family=Young+Serif&display=swap">
+<style>
+  :root { --newsprint:#EAE4D3; --graphite:#2B2A28; --graphite-soft:#5E5A52; --ultramarine:#1F3FA8; --red-pencil:#B3261E; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--newsprint); color: var(--graphite); font-family: "Atkinson Hyperlegible Next", system-ui, sans-serif; font-size: 1.05rem; line-height: 1.5; }
+  header { max-width: 1100px; margin: 0 auto; padding: max(16px, env(safe-area-inset-top)) clamp(16px, 4vw, 40px) 0; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .5rem 1.5rem; }
+  header a { color: var(--ultramarine); display: inline-block; padding: .6rem 0; }
+  h1 { font-family: "Young Serif", Georgia, serif; font-weight: 400; font-size: clamp(1.8rem, 4vw, 2.6rem); margin: .25rem 0 0; flex-basis: 100%; }
+  .warn { margin: 0; color: var(--red-pencil); flex-basis: 100%; }
+  main { max-width: 1100px; margin: 0 auto; padding: 1.25rem clamp(16px, 4vw, 40px) 3rem; }
+  :focus-visible { outline: 2px solid var(--ultramarine); outline-offset: 3px; }
+  noscript p { padding: 1rem; background: #fff; }
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js" crossorigin></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js" crossorigin></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.24.7/babel.min.js"></script>
+</head>
+<body>
+<header>
+  <a href="../#second-nature">Back to the case study</a>
+  <h1>Second Nature, with Gaia</h1>
+  <p class="warn">Prototype only. Not for clinical use.</p>
+</header>
+<main>
+  <div id="sn-app-root"></div>
+  <noscript><p>This prototype needs JavaScript.</p></noscript>
+</main>
+<script type="text/babel" data-presets="react">
+const { useState, useEffect, useRef, useCallback } = React;
+
+/**
+ * ============================================================
+ *  SECOND NATURE — CGM Dashboard with Gaia AI Companion
+ *  Created by: Cameron Glenn
+ *  Created on: May 2026
+ *  Version: 1.0.0
+ *
+ *  Description:
+ *  A personal glucose management prototype featuring Gaia,
+ *  an AI companion that reads CGM data, interprets trends,
+ *  and generates smart notifications and insulin suggestions
+ *  via a simulated wireless pump system.
+ *
+ *  Features:
+ *  - Live CGM simulator with real-time glucose chart
+ *  - Gaia AI voice panel (powered by Claude Sonnet)
+ *  - AI-generated call/text notifications
+ *  - Simulated insulin pump with basal rate + bolus controls
+ *  - Pump type selector (Omnipod, Tandem, Medtronic, etc.)
+ *  - Notification method + phone number settings
+ *  - Time-in-range tracking and reading history
+ *
+ *  Usage:
+ *  Paste this file as a React artifact in Claude.ai, or drop
+ *  App.jsx into a Vite React project to run locally.
+ *
+ *  DISCLAIMER:
+ *  This is a prototype for portfolio/demonstration purposes only.
+ *  Not intended for actual medical use or clinical decisions.
+ * ============================================================
+ */
+
+
+const C = {
+  bg: "#F7F8F5", card: "#FFFFFF", border: "#E2E6DC",
+  green: "#4A7C59", greenLight: "#D4E6DA", greenMid: "#7FAF8C", greenDark: "#2E5C3E",
+  gray: "#8A9186", grayLight: "#EFF1EC", grayDark: "#3D4139",
+  amber: "#B8860B", amberLight: "#FEF3CD",
+  red: "#C0392B", redLight: "#FAE3E1",
+  text: "#2D3029", textMuted: "#6B7268", white: "#FFFFFF",
+};
+
+const RANGES = { low: 70, high: 180 };
+
+function gColor(g) { return g < RANGES.low ? C.red : g > RANGES.high ? C.amber : C.green; }
+function gLabel(g) { return g < RANGES.low ? "Low" : g > RANGES.high ? "High" : "In Range"; }
+function trendArrow(rs) {
+  if (rs.length < 3) return "→";
+  const d = rs.slice(-3).map(r => r.value);
+  const delta = d[2] - d[0];
+  return delta > 15 ? "↑↑" : delta > 6 ? "↑" : delta < -15 ? "↓↓" : delta < -6 ? "↓" : "→";
+}
+
+function GaiaOrb({ state, size = 40 }) {
+  const col = state === "low" ? C.red : state === "high" ? C.amber : state === "thinking" ? "#7FAF8C" : C.green;
+  const r = size / 2;
+  return (
+    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} style={{ flexShrink: 0 }}>
+      <style>{`@keyframes gaiaOrb{0%,100%{r:${r*0.72}}50%{r:${r*0.8}}}@keyframes gaiaRing{0%,100%{opacity:.18}50%{opacity:.32}}`}</style>
+      <circle cx={r} cy={r} r={r-1} fill={col} opacity="0.12" style={{ animation:"gaiaRing 3s ease-in-out infinite" }} />
+      <circle cx={r} cy={r} r={r*0.55} fill={col} opacity="0.22" />
+      <circle cx={r} cy={r} r={r*0.72} fill={col} opacity="0.55" style={{ animation:`gaiaOrb 3s ease-in-out infinite`, transformOrigin:`${r}px ${r}px` }} />
+      <path d={`M${r},${r*0.38} C${r*0.62},${r*0.38} ${r*0.38},${r*0.7} ${r},${r*0.7} C${r*1.62},${r*0.7} ${r*1.38},${r*0.38} ${r},${r*0.38}Z`}
+        fill={C.white} opacity="0.6" transform={`rotate(-20,${r},${r})`} />
+      <circle cx={r*0.72} cy={r*0.6} r={r*0.09} fill={C.white} opacity="0.7" />
+    </svg>
+  );
+}
+
+function MiniChart({ readings }) {
+  if (readings.length < 2) return null;
+  const w = 320, h = 80, pad = 8;
+  const vals = readings.map(r => r.value);
+  const min = Math.max(40, Math.min(...vals) - 20), max = Math.min(350, Math.max(...vals) + 20);
+  const xs = readings.map((_, i) => pad + (i / (readings.length - 1)) * (w - 2 * pad));
+  const ys = vals.map(v => pad + ((max - v) / (max - min)) * (h - 2 * pad));
+  const path = xs.map((x, i) => `${i === 0 ? "M" : "L"}${x.toFixed(1)},${ys[i].toFixed(1)}`).join(" ");
+  const fill = [...xs.map((x, i) => `${i===0?"M":"L"}${x.toFixed(1)},${ys[i].toFixed(1)}`), `L${xs[xs.length-1].toFixed(1)},${h}`, `L${xs[0].toFixed(1)},${h}`, "Z"].join(" ");
+  const tyLow = pad + ((max - RANGES.low) / (max - min)) * (h - 2 * pad);
+  const tyHigh = pad + ((max - RANGES.high) / (max - min)) * (h - 2 * pad);
+  return (
+    <svg viewBox={`0 0 ${w} ${h}`} style={{ width:"100%", height:80, display:"block" }}>
+      {tyHigh > 0 && tyHigh < h && <rect x={pad} y={tyHigh} width={w-2*pad} height={Math.max(0,tyLow-tyHigh)} fill={C.greenLight} opacity={0.5} />}
+      <path d={fill} fill={C.greenLight} opacity={0.3} />
+      <path d={path} fill="none" stroke={C.green} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
+      {readings.map((r,i) => <circle key={i} cx={xs[i]} cy={ys[i]} r={3} fill={gColor(r.value)} stroke={C.white} strokeWidth={1} />)}
+    </svg>
+  );
+}
+
+function TimeInRange({ readings }) {
+  if (!readings.length) return null;
+  const inR = readings.filter(r => r.value >= RANGES.low && r.value <= RANGES.high).length;
+  const lo = readings.filter(r => r.value < RANGES.low).length;
+  const hi = readings.filter(r => r.value > RANGES.high).length;
+  const pct = v => Math.round((v / readings.length) * 100);
+  return (
+    <div style={{ marginTop:8 }}>
+      <div style={{ display:"flex", height:8, borderRadius:4, overflow:"hidden", gap:2 }}>
+        <div style={{ flex:lo, background:C.red, minWidth:lo?3:0 }} />
+        <div style={{ flex:inR, background:C.green, minWidth:inR?3:0 }} />
+        <div style={{ flex:hi, background:C.amber, minWidth:hi?3:0 }} />
+      </div>
+      <div style={{ display:"flex", gap:12, marginTop:6, fontSize:11, color:C.textMuted }}>
+        <span style={{ color:C.red }}>↓ {pct(lo)}% low</span>
+        <span style={{ color:C.green }}>◉ {pct(inR)}% in range</span>
+        <span style={{ color:C.amber }}>↑ {pct(hi)}% high</span>
+      </div>
+    </div>
+  );
+}
+
+function GaiaVoicePanel({ message, loading, orbState, onAsk }) {
+  return (
+    <div style={{ background:C.card, border:`1px solid ${C.border}`, borderRadius:14, padding:"14px 16px", marginBottom:12 }}>
+      <div style={{ display:"flex", alignItems:"center", gap:10, marginBottom:10 }}>
+        <GaiaOrb state={orbState} size={36} />
+        <div>
+          <div style={{ fontSize:13, fontWeight:600, color:C.greenDark, letterSpacing:"-0.2px" }}>Gaia</div>
+          <div style={{ fontSize:11, color:C.textMuted }}>your glucose companion</div>
+        </div>
+        <div style={{ marginLeft:"auto" }}>
+          <button onClick={onAsk} disabled={loading} style={{
+            background: loading ? C.grayLight : C.greenLight,
+            color: loading ? C.gray : C.greenDark,
+            border:"none", borderRadius:8, padding:"5px 12px", fontSize:12, fontWeight:500, cursor: loading ? "default" : "pointer"
+          }}>
+            {loading ? "thinking…" : "Ask Gaia"}
+          </button>
+        </div>
+      </div>
+      <div style={{
+        background:C.grayLight, borderRadius:10, padding:"10px 14px",
+        fontSize:13, color:C.text, lineHeight:1.6, minHeight:44,
+        borderLeft:`3px solid ${orbState==="low" ? C.red : orbState==="high" ? C.amber : C.green}`
+      }}>
+        {loading
+          ? <span style={{ color:C.textMuted, fontStyle:"italic" }}>Gaia is reading your data…</span>
+          : message || <span style={{ color:C.textMuted, fontStyle:"italic" }}>Add a reading or tap "Ask Gaia" to hear from her.</span>
+        }
+      </div>
+    </div>
+  );
+}
+
+const SEED = [
+  { value:112, time:"08:00" }, { value:118, time:"08:15" },
+  { value:145, time:"08:30" }, { value:162, time:"08:45" },
+  { value:155, time:"09:00" }, { value:138, time:"09:15" },
+  { value:124, time:"09:30" }, { value:117, time:"09:45" },
+  { value:109, time:"10:00" }, { value:103, time:"10:15" },
+];
+
+function SecondNatureApp() {
+  const [readings, setReadings] = useState(SEED);
+  const [manualValue, setManualValue] = useState("");
+  const [notifications, setNotifications] = useState([]);
+  const [pumpLog, setPumpLog] = useState([]);
+  const [basalRate, setBasalRate] = useState(0.8);
+  const [lastBolus, setLastBolus] = useState(null);
+  const [pumpType, setPumpType] = useState("Omnipod 5");
+  const [aiLoading, setAiLoading] = useState(false);
+  const [gaiaMsg, setGaiaMsg] = useState("");
+  const [pendingDose, setPendingDose] = useState(null);
+  const [tab, setTab] = useState("dashboard");
+  const [simRunning, setSimRunning] = useState(false);
+  const simRef = useRef(null);
+  const [phoneNumber, setPhoneNumber] = useState("");
+  const [editingPhone, setEditingPhone] = useState(false);
+  const [notifMethod, setNotifMethod] = useState("both");
+
+  const latest = readings[readings.length - 1];
+  const avg = readings.length ? Math.round(readings.reduce((s,r) => s+r.value, 0) / readings.length) : 0;
+  const arrow = trendArrow(readings);
+  const orbState = aiLoading ? "thinking" : latest?.value < RANGES.low ? "low" : latest?.value > RANGES.high ? "high" : "normal";
+
+  const now = () => {
+    const d = new Date();
+    return `${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;
+  };
+
+  const callGaia = useCallback(async (rs, ctx = "") => {
+    if (aiLoading) return;
+    setAiLoading(true);
+    await new Promise(r => setTimeout(r, 900));
+    const lat = rs[rs.length - 1];
+    const val = lat?.value || 120;
+    const arrow = trendArrow(rs);
+    const inR = rs.filter(r => r.value >= 70 && r.value <= 180).length;
+    const pct = rs.length ? Math.round((inR / rs.length) * 100) : 0;
+
+    let voice, urgent = false, suggestedDose = null, doseReason = null, type = "Text";
+
+    if (val < 55) {
+      voice = "Your glucose is critically low right now — please treat immediately with fast-acting carbs. I'm watching closely and I'm here with you.";
+      urgent = true; type = "Call";
+    } else if (val < 70) {
+      voice = `You're running low at ${val} mg/dL. Have 15g of fast carbs now and check again in 15 minutes — I'll be right here with you.`;
+      urgent = true; type = "Call";
+    } else if (val > 250) {
+      voice = `Your glucose is quite high at ${val} mg/dL. Let's bring this down gently — staying hydrated will help while we work on a correction.`;
+      urgent = true; type = "Call";
+      suggestedDose = 2.0;
+      doseReason = `${val} mg/dL is significantly elevated. A 2u correction is suggested — confirm before dispensing.`;
+    } else if (val > 180 && (arrow === "↑↑" || arrow === "↑")) {
+      voice = `You're at ${val} mg/dL and trending up. A small correction now could help flatten this out before it climbs further.`;
+      suggestedDose = 1.0;
+      doseReason = `${val} mg/dL with a rising trend — 1u correction suggested to stabilize.`;
+    } else if (val > 180) {
+      voice = `You're a little elevated at ${val} mg/dL, but the trend looks stable. Keep an eye on it and consider a light correction if it climbs.`;
+    } else if (val >= 70 && val <= 120) {
+      const msgs = [
+        `Beautiful — ${val} mg/dL is right where we want to be. You're doing a wonderful job managing today.`,
+        `${val} mg/dL with a ${pct}% time-in-range today. That kind of consistency takes real effort — I see you.`,
+        `You're sitting at a steady ${val} mg/dL. Your body is in a good rhythm right now — enjoy the calm.`,
+      ];
+      voice = msgs[Math.floor(Math.random() * msgs.length)];
+    } else {
+      const msgs = [
+        `${val} mg/dL — you're in a great range right now. ${arrow === "→" ? "Trend is nice and flat." : "Keep an eye on that trend."}`,
+        `Solid reading at ${val} mg/dL. You've been in range ${pct}% of the time today — keep it up.`,
+        `${val} mg/dL looks great. If you've eaten recently, your body is handling it well.`,
+      ];
+      voice = msgs[Math.floor(Math.random() * msgs.length)];
+    }
+
+    setGaiaMsg(voice);
+    const notif = { message: voice, type: `${urgent ? "📞 Call" : "📱 Text"}`, urgent, time: now(), id: Date.now() };
+    setNotifications(prev => [notif, ...prev].slice(0, 10));
+    if (suggestedDose) setPendingDose({ dose: suggestedDose, reason: doseReason });
+    setAiLoading(false);
+  }, [aiLoading]);
+
+  const addReading = () => {
+    const v = parseInt(manualValue);
+    if (isNaN(v) || v < 40 || v > 400) return;
+    const updated = [...readings, { value:v, time:now() }].slice(-24);
+    setReadings(updated);
+    setManualValue("");
+    callGaia(updated, `New manual reading: ${v} mg/dL.`);
+  };
+
+  const dispense = (dose) => {
+    const entry = { dose, time:now(), glucose:latest?.value };
+    setLastBolus(entry);
+    setPumpLog(prev => [entry, ...prev].slice(0,20));
+    setPendingDose(null);
+    const msg = `${dose}u delivered via ${pumpType}. I'll check in with you in 30 minutes.`;
+    setGaiaMsg(msg);
+    setNotifications(prev => [{ message:msg, type:"💉 Pump", urgent:false, time:now(), id:Date.now() }, ...prev].slice(0,10));
+  };
+
+  const toggleSim = () => {
+    if (simRunning) { clearInterval(simRef.current); setSimRunning(false); }
+    else {
+      setSimRunning(true);
+      simRef.current = setInterval(() => {
+        setReadings(prev => {
+          const last = prev[prev.length-1]?.value || 120;
+          const v = Math.round(Math.max(55, Math.min(300, last + (Math.random()-0.44)*14)));
+          const updated = [...prev, { value:v, time:now() }].slice(-24);
+          if (updated.length % 4 === 0) callGaia(updated, "Simulated CGM update.");
+          return updated;
+        });
+      }, 4000);
+    }
+  };
+
+  useEffect(() => () => clearInterval(simRef.current), []);
+
+  const gc = latest ? gColor(latest.value) : C.green;
+  const gl = latest ? gLabel(latest.value) : "—";
+  const card = { background:C.card, border:`1px solid ${C.border}`, borderRadius:14, padding:"16px 18px", marginBottom:12 };
+  const lbl = { fontSize:11, fontWeight:600, letterSpacing:"0.5px", color:C.textMuted, textTransform:"uppercase", marginBottom:4 };
+  const halfCard = { flex:1, background:C.card, border:`1px solid ${C.border}`, borderRadius:14, padding:"14px 16px" };
+  const btn = (v) => ({
+    padding:"10px 18px", borderRadius:10, border:"none", cursor:"pointer", fontSize:14, fontWeight:500,
+    background: v==="primary" ? C.green : v==="danger" ? C.redLight : C.grayLight,
+    color: v==="primary" ? C.white : v==="danger" ? C.red : C.grayDark,
+  });
+
+  return (
+    <div style={{ fontFamily:"'Inter', system-ui, sans-serif", background:C.bg, minHeight:"100vh", paddingBottom:40 }}>
+
+      {/* Header */}
+      <div style={{ background:C.card, borderBottom:`1px solid ${C.border}`, padding:"12px 18px", display:"flex", alignItems:"center", justifyContent:"space-between" }}>
+        <div style={{ display:"flex", alignItems:"center", gap:10 }}>
+          <GaiaOrb state={orbState} size={32} />
+          <div>
+            <div style={{ fontSize:16, fontWeight:600, color:C.greenDark, letterSpacing:"-0.4px", lineHeight:1.1 }}>Second Nature</div>
+            <div style={{ fontSize:10, color:C.textMuted, letterSpacing:"0.3px" }}>with Gaia</div>
+          </div>
+        </div>
+        <div style={{ display:"flex", alignItems:"center", gap:8 }}>
+          <span style={{ fontSize:11, color:simRunning?C.green:C.gray, fontWeight:500 }}>
+            <span style={{ display:"inline-block", width:7, height:7, borderRadius:"50%", background:simRunning?C.green:C.gray, marginRight:5, verticalAlign:"middle" }}></span>
+            {simRunning ? "Live" : "Paused"}
+          </span>
+          <button onClick={toggleSim} style={{ ...btn(simRunning?"default":"primary"), padding:"5px 12px", fontSize:12 }}>
+            {simRunning ? "Pause" : "Start sim"}
+          </button>
+        </div>
+      </div>
+
+      {/* Nav */}
+      <div style={{ display:"flex", gap:4, padding:"10px 16px", background:C.card, borderBottom:`1px solid ${C.border}` }}>
+        {["dashboard","notifications","pump","history"].map(t => (
+          <button key={t} onClick={() => setTab(t)} style={{
+            padding:"6px 14px", borderRadius:20, border:"none", cursor:"pointer", fontSize:13,
+            fontWeight: tab===t ? 600 : 400,
+            background: tab===t ? C.greenLight : "transparent",
+            color: tab===t ? C.greenDark : C.textMuted,
+          }}>{t.charAt(0).toUpperCase()+t.slice(1)}</button>
+        ))}
+      </div>
+
+      <div style={{ padding:"16px 16px 0" }}>
+
+        {/* Dashboard */}
+        {tab==="dashboard" && (<>
+          <GaiaVoicePanel message={gaiaMsg} loading={aiLoading} orbState={orbState} onAsk={() => callGaia(readings,"User requested manual analysis.")} />
+          <div style={card}>
+            <div style={lbl}>Current glucose</div>
+            <div style={{ display:"flex", alignItems:"flex-end", gap:12, marginBottom:6 }}>
+              <span style={{ fontSize:52, fontWeight:700, lineHeight:1, color:gc, letterSpacing:"-2px" }}>{latest?.value ?? "—"}</span>
+              <div style={{ paddingBottom:8 }}>
+                <div style={{ fontSize:24, lineHeight:1, color:gc }}>{arrow}</div>
+                <div style={{ fontSize:13, color:C.textMuted }}>mg/dL</div>
+              </div>
+              <div style={{ paddingBottom:8, marginLeft:"auto" }}>
+                <span style={{ display:"inline-block", background:gc+"22", color:gc, fontSize:11, fontWeight:600, padding:"3px 10px", borderRadius:20 }}>{gl}</span>
+                <div style={{ fontSize:11, color:C.textMuted, marginTop:4, textAlign:"right" }}>{latest?.time}</div>
+              </div>
+            </div>
+            <MiniChart readings={readings} />
+            <TimeInRange readings={readings} />
+          </div>
+          <div style={{ display:"flex", gap:10, marginBottom:12 }}>
+            {[["24h avg",avg,"mg/dL"],["Readings",readings.length,"today"],["Last bolus",lastBolus?lastBolus.dose+"u":"—",lastBolus?lastBolus.time:"none"]].map(([l,v,s]) => (
+              <div key={l} style={halfCard}>
+                <div style={lbl}>{l}</div>
+                <div style={{ fontSize:24, fontWeight:600, color:C.text }}>{v}</div>
+                <div style={{ fontSize:12, color:C.textMuted }}>{s}</div>
+              </div>
+            ))}
+          </div>
+          <div style={card}>
+            <div style={lbl}>Log reading</div>
+            <div style={{ display:"flex", gap:8, marginTop:8 }}>
+              <input style={{ flex:1, padding:"10px 12px", border:`1px solid ${C.border}`, borderRadius:10, fontSize:15, background:C.bg, color:C.text, outline:"none" }}
+                type="number" placeholder="Glucose (mg/dL)" value={manualValue}
+                onChange={e => setManualValue(e.target.value)} onKeyDown={e => e.key==="Enter" && addReading()} />
+              <button style={btn("primary")} onClick={addReading}>Add</button>
+            </div>
+          </div>
+          {pendingDose && (
+            <div style={{ ...card, border:`1px solid ${C.amber}`, background:C.amberLight }}>
+              <div style={{ display:"flex", alignItems:"center", gap:8, marginBottom:6 }}>
+                <GaiaOrb state="high" size={24} />
+                <span style={{ fontSize:13, fontWeight:600, color:C.amber }}>Gaia suggests a correction</span>
+              </div>
+              <div style={{ fontSize:14, color:C.text, marginBottom:10 }}>{pendingDose.reason}</div>
+              <div style={{ display:"flex", gap:8 }}>
+                <button style={{ flex:1, background:C.greenDark, color:C.white, border:"none", borderRadius:10, padding:"11px 0", fontSize:14, fontWeight:600, cursor:"pointer" }}
+                  onClick={() => dispense(pendingDose.dose)}>Dispense {pendingDose.dose}u</button>
+                <button style={btn("default")} onClick={() => setPendingDose(null)}>Dismiss</button>
+              </div>
+            </div>
+          )}
+        </>)}
+
+        {/* Notifications */}
+        {tab==="notifications" && (
+          <div style={card}>
+            <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:12 }}>
+              <div style={lbl}>Gaia's messages</div>
+              {notifications.length > 0 && <button style={{ ...btn("default"), padding:"4px 10px", fontSize:12 }} onClick={() => setNotifications([])}>Clear</button>}
+            </div>
+            <div style={{ background:C.grayLight, borderRadius:12, padding:"12px 14px", marginBottom:14 }}>
+              <div style={{ fontSize:11, fontWeight:600, color:C.textMuted, letterSpacing:"0.5px", textTransform:"uppercase", marginBottom:10 }}>Contact settings</div>
+              <div style={{ marginBottom:10 }}>
+                <div style={{ fontSize:12, color:C.textMuted, marginBottom:5 }}>Phone number</div>
+                {editingPhone ? (
+                  <div style={{ display:"flex", gap:6 }}>
+                    <input type="tel" placeholder="+1 (555) 000-0000" value={phoneNumber}
+                      onChange={e => setPhoneNumber(e.target.value)}
+                      style={{ flex:1, padding:"7px 10px", border:`1px solid ${C.border}`, borderRadius:8, fontSize:13, background:C.white, color:C.text, outline:"none" }} />
+                    <button onClick={() => setEditingPhone(false)} style={{ ...btn("primary"), padding:"7px 12px", fontSize:12 }}>Save</button>
+                    <button onClick={() => setEditingPhone(false)} style={{ ...btn("default"), padding:"7px 12px", fontSize:12 }}>Cancel</button>
+                  </div>
+                ) : (
+                  <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between" }}>
+                    <span style={{ fontSize:13, color:phoneNumber?C.text:C.textMuted, fontStyle:phoneNumber?"normal":"italic" }}>
+                      {phoneNumber || "No number saved"}
+                    </span>
+                    <button onClick={() => setEditingPhone(true)} style={{ ...btn("default"), padding:"4px 10px", fontSize:12 }}>Edit</button>
+                  </div>
+                )}
+              </div>
+              <div>
+                <div style={{ fontSize:12, color:C.textMuted, marginBottom:7 }}>Notification method</div>
+                <div style={{ display:"flex", gap:6 }}>
+                  {[["both","Calls & texts"],["call","Calls only"],["text","Texts only"]].map(([val,lbl2]) => (
+                    <button key={val} onClick={() => setNotifMethod(val)} style={{
+                      flex:1, padding:"7px 0", borderRadius:8,
+                      border:`1px solid ${notifMethod===val ? C.green : C.border}`,
+                      background: notifMethod===val ? C.greenLight : C.white,
+                      color: notifMethod===val ? C.greenDark : C.textMuted,
+                      fontSize:12, fontWeight: notifMethod===val ? 600 : 400, cursor:"pointer"
+                    }}>{lbl2}</button>
+                  ))}
+                </div>
+              </div>
+            </div>
+            {notifications.length === 0
+              ? <div style={{ color:C.textMuted, fontSize:14, padding:"20px 0", textAlign:"center" }}>No messages yet. Add a reading or ask Gaia.</div>
+              : notifications.map((n,i) => (
+                <div key={n.id} style={{ background:C.bg, border:`1px solid ${C.border}`, borderLeft:`3px solid ${n.urgent?C.amber:C.green}`, borderRadius:10, padding:"10px 14px", marginBottom:8, display:"flex", justifyContent:"space-between", alignItems:"flex-start" }}>
+                  <div>
+                    <div style={{ fontSize:11, color:C.textMuted, marginBottom:3 }}>{n.type} · {n.time}</div>
+                    <div style={{ fontSize:13, color:C.text, lineHeight:1.5 }}>{n.message}</div>
+                  </div>
+                  <button onClick={() => setNotifications(prev => prev.filter((_,j) => j!==i))} style={{ background:"none", border:"none", cursor:"pointer", color:C.gray, fontSize:16, paddingLeft:8 }}>×</button>
+                </div>
+              ))
+            }
+          </div>
+        )}
+
+        {/* Pump */}
+        {tab==="pump" && (<>
+          <div style={card}>
+            <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:12 }}>
+              <div style={lbl}>Pump status</div>
+              <select value={pumpType} onChange={e => setPumpType(e.target.value)} style={{ fontSize:12, padding:"4px 10px", border:`1px solid ${C.border}`, borderRadius:8, background:C.bg, color:C.text, cursor:"pointer", outline:"none" }}>
+                {["Omnipod 5","Omnipod DASH","Tandem t:slim X2","Medtronic 780G","Medtronic 670G","Insulet Omnipod 3","Custom / Other"].map(p => <option key={p}>{p}</option>)}
+              </select>
+            </div>
+            <div style={{ fontSize:12, color:C.greenDark, background:C.greenLight, borderRadius:8, padding:"5px 10px", marginBottom:10, display:"inline-block" }}>{pumpType}</div>
+            <div style={{ background:C.grayLight, borderRadius:12, padding:"14px 16px", marginBottom:10 }}>
+              <div style={{ display:"flex", justifyContent:"space-between", marginBottom:8 }}>
+                <span style={{ fontSize:13, color:C.textMuted }}>Basal rate</span>
+                <span style={{ fontSize:13, fontWeight:600, color:C.greenDark }}>{basalRate.toFixed(1)} u/hr</span>
+              </div>
+              <input type="range" min={0.1} max={2.0} step={0.1} value={basalRate} onChange={e => setBasalRate(parseFloat(e.target.value))} style={{ width:"100%", accentColor:C.green }} />
+              <div style={{ display:"flex", justifyContent:"space-between", fontSize:11, color:C.textMuted, marginTop:2 }}><span>0.1</span><span>2.0 u/hr</span></div>
+            </div>
+            <div style={{ display:"flex", gap:8, marginBottom:6 }}>
+              {[0.5,1.0,1.5,2.0].map(d => (
+                <button key={d} style={{ flex:1, ...btn("default"), padding:"8px 0", fontSize:13 }} onClick={() => dispense(d)}>{d}u</button>
+              ))}
+            </div>
+            <div style={{ fontSize:12, color:C.textMuted, textAlign:"center" }}>Quick bolus</div>
+          </div>
+          <div style={card}>
+            <div style={lbl}>Delivery log</div>
+            {pumpLog.length === 0
+              ? <div style={{ color:C.textMuted, fontSize:14, padding:"12px 0" }}>No deliveries recorded.</div>
+              : pumpLog.map((e,i) => (
+                <div key={i} style={{ display:"flex", justifyContent:"space-between", padding:"7px 0", borderBottom: i<pumpLog.length-1 ? `1px solid ${C.border}` : "none", fontSize:13 }}>
+                  <span style={{ color:C.text }}>{e.dose}u bolus</span>
+                  <span style={{ color:C.textMuted }}>{e.glucose} mg/dL · {e.time}</span>
+                </div>
+              ))
+            }
+          </div>
+        </>)}
+
+        {/* History */}
+        {tab==="history" && (
+          <div style={card}>
+            <div style={lbl}>Reading history</div>
+            <div style={{ overflowY:"auto", maxHeight:420 }}>
+              {[...readings].reverse().map((r,i) => (
+                <div key={i} style={{ display:"flex", alignItems:"center", justifyContent:"space-between", padding:"8px 0", borderBottom: i<readings.length-1 ? `1px solid ${C.border}` : "none" }}>
+                  <div style={{ display:"flex", alignItems:"center", gap:10 }}>
+                    <div style={{ width:8, height:8, borderRadius:"50%", background:gColor(r.value), flexShrink:0 }} />
+                    <span style={{ fontSize:16, fontWeight:500, color:C.text }}>{r.value}</span>
+                    <span style={{ fontSize:12, color:C.textMuted }}>mg/dL</span>
+                  </div>
+                  <div style={{ display:"flex", alignItems:"center", gap:8 }}>
+                    <span style={{ background:gColor(r.value)+"22", color:gColor(r.value), fontSize:11, fontWeight:600, padding:"3px 10px", borderRadius:20 }}>{gLabel(r.value)}</span>
+                    <span style={{ fontSize:12, color:C.textMuted }}>{r.time}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        <div style={{ fontSize:11, color:C.textMuted, textAlign:"center", marginTop:16, lineHeight:1.6 }}>
+          Second Nature is a prototype for demonstration purposes only.<br />
+          Not intended for actual medical use or clinical decision-making.
+        </div>
+      </div>
+    </div>
+  );
+}
+
+
+ReactDOM.createRoot(document.getElementById('sn-app-root')).render(React.createElement(SecondNatureApp));
+</script>
+</body>
+</html>
