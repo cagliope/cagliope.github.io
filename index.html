@@ -9,7 +9,7 @@
 <script>document.documentElement.classList.add('js')</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,600;1,400&family=Kalam:wght@400&family=Young+Serif&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,600;1,400&family=Kalam:wght@400&family=Permanent+Marker&family=Young+Serif&display=swap">
 <link rel="preload" as="image" href="img/portrait-line.webp">
 <link rel="stylesheet" href="css/studio.css">
 </head>
@@ -59,18 +59,21 @@
              alt="Illustrated self portrait of Cameron Glenn: an oval face looking up with blue eyes, wavy brown hair, a white collar and grey sneakers">
       </div>
       </div>
-      <!-- the back of the canvas: raw linen, stretcher bars, and a photo taped on -->
-      <div class="canvas-face canvas-back" aria-hidden="true" inert>
-        <span class="canvas-print"><img class="canvas-photo" src="img/headshot.webp" width="800" height="1000" loading="lazy"
-             alt="Photo of Cameron Glenn smiling, with wavy auburn hair and a moustache, wearing a blue polo shirt"></span>
-        <!-- written on the back of the canvas, like a note on the stretcher -->
-        <p class="canvas-inscription">I create products that are <span class="nowrap">user-centered</span> and <span class="nowrap">AI-empowered</span>.</p>
+      <!-- the photo side: the headshot sprayed onto the wall, then the quote tagged under it -->
+      <div class="stencil" aria-hidden="true" inert>
+        <img class="mural-photo" src="img/headshot.webp" width="800" height="1000" decoding="async"
+             alt="Photo of Cameron Glenn smiling, with wavy auburn hair and a moustache, wearing a blue polo shirt">
+        <p class="stencil-tag">I create products that are <span class="nowrap">user-centered</span> and <span class="nowrap">AI-empowered</span>.</p>
+        <img class="stencil-can" src="img/paint-can-still.png" width="128" height="128" alt="">
       </div>
       </div>
-      <!-- the flip control lives on the canvas: a turn icon whose label shows as a tooltip -->
+      <!-- small marks already on the wall around the paste-up -->
+      <svg class="wall-mark wall-mark--star" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path d="M20 3l4.6 10.6 11.4 1-8.7 7.5 2.7 11.2L20 27.3 10 33.3l2.7-11.2L4 14.6l11.4-1z"/></svg>
+      <svg class="wall-mark wall-mark--crown" viewBox="0 0 60 36" aria-hidden="true" focusable="false"><path d="M4 30 L8 8 L20 22 L30 4 L40 22 L52 8 L56 30 Z"/></svg>
+      <!-- the toggle sits in the top-right corner; its label shows as a tooltip -->
       <button class="canvas-turn" type="button" data-flip>
         <span class="canvas-turn-icon" aria-hidden="true">&#x21BB;</span>
-        <span class="canvas-turn-label">Turn it over</span>
+        <span class="canvas-turn-label">Show the photo</span>
       </button>
       <figcaption class="note note--hero">
         <svg class="note-arrow" viewBox="0 0 80 60" aria-hidden="true" focusable="false"><path d="M10 54 C 16 34, 34 16, 66 8 M66 8 L 53 4 M66 8 L 57 18"/></svg>

@@ -129,23 +129,72 @@
     });
   })();
 
-  /* ---------- HERO CANVAS: turn it over to see the photo on the back ---------- */
+  /* ---------- HERO GRAFFITI: toggle between the drawing and the headshot ----------
+     Showing the photo: the CG can sprays the headshot onto the brick (left to right) while
+     the drawing fades under it, then tags the quote. Going back plays the same thing in
+     reverse, a little faster. Tapping mid-way turns it around from wherever it is. */
   var flipRoot = document.querySelector('[data-flip-root]');
   if (flipRoot) (function () {
     var btn = flipRoot.querySelector('[data-flip]');
+    var label = btn.querySelector('.canvas-turn-label');
+    var face = flipRoot.querySelector('.canvas-flip');
     var front = flipRoot.querySelector('.canvas-front');
-    var back = flipRoot.querySelector('.canvas-back');
-    var flipped = false;
-    function setFace(f) {
-      flipped = f;
-      flipRoot.classList.toggle('is-flipped', f);
-      btn.querySelector('.canvas-turn-label').textContent = f ? 'Turn it back' : 'Turn it over';
-      // only the side facing you is read out and reachable
-      back.inert = !f; back.setAttribute('aria-hidden', String(!f));
-      front.inert = f; front.setAttribute('aria-hidden', String(f));
+    var stencil = flipRoot.querySelector('.stencil');
+    var can = stencil.querySelector('.stencil-can');
+    var PASSES = [   // element, duration (ms), where the can rides (fraction of the piece's height)
+      ['.mural-photo', 640, .42],
+      ['.stencil-tag', 520, .9]
+    ];
+    var showing = false, anims = [];
+
+    function setReadable(photo) {
+      // only the side that's showing is read out and reachable
+      stencil.inert = !photo; stencil.setAttribute('aria-hidden', String(!photo));
+      front.setAttribute('aria-hidden', String(photo));
+      label.textContent = photo ? 'Show the drawing' : 'Show the photo';
     }
-    btn.addEventListener('click', function () { setFace(!flipped); });
-    flipRoot.querySelector('.canvas-flip').addEventListener('click', function () { setFace(!flipped); });
+    function build() {
+      var W = face.offsetWidth, H = face.offsetHeight, canW = W * .34, t = 0, total = 0;
+      PASSES.forEach(function (p) { total += p[1]; });
+      var frames = [], list = [];
+      PASSES.forEach(function (p) {
+        var el = stencil.querySelector(p[0]), tag = el.classList.contains('stencil-tag');
+        var y = H * p[2] - canW * .55;
+        frames.push({ offset: t / total, opacity: 1, transform: 'translate(' + (-canW * .45) + 'px,' + y + 'px) rotate(-8deg)' });
+        frames.push({ offset: (t + p[1]) / total, opacity: 1, transform: 'translate(' + (W - canW * .55) + 'px,' + (y - 6) + 'px) rotate(4deg)' });
+        list.push(el.animate(
+          [{ clipPath: tag ? 'inset(-20% 100% -20% 0)' : 'inset(0 100% 0 0)' },
+           { clipPath: tag ? 'inset(-20% 0 -20% 0)' : 'inset(0 0 0 0)' }],
+          { duration: p[1], delay: t, easing: 'linear', fill: 'both' }));
+        t += p[1];
+      });
+      frames[0].opacity = 0; frames[frames.length - 1].opacity = 0;   // the can arrives and leaves
+      list.push(can.animate(frames, { duration: total, easing: 'linear', fill: 'both' }));
+      // the drawing fades out under the first pass
+      list.push(front.animate([{ opacity: 1 }, { opacity: 0 }], { duration: PASSES[0][1], easing: 'linear', fill: 'both' }));
+      return list;
+    }
+    function settle() {
+      Promise.all(anims.map(function (a) { return a.finished; })).then(function () {
+        if (!showing) {                                   // fully back on the drawing: tidy up
+          anims.forEach(function (a) { a.cancel(); });
+          anims = [];
+          flipRoot.classList.remove('is-sprayed');
+        }
+      }, function () {});
+    }
+    function toggle() {
+      showing = !showing;
+      setReadable(showing);
+      if (reduce.matches || !stencil.animate) { flipRoot.classList.toggle('is-sprayed', showing); return; }
+      if (showing) flipRoot.classList.add('is-sprayed');
+      if (!anims.length) anims = build();
+      // forward to show the photo; backward (a bit quicker) to return to the drawing
+      anims.forEach(function (a) { a.playbackRate = showing ? 1 : -1.5; a.play(); });
+      settle();
+    }
+    btn.addEventListener('click', toggle);
+    face.addEventListener('click', toggle);
   })();
 
   /* ---------- LIGHTBOX: one native dialog for the whole site ---------- */

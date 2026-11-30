@@ -161,57 +161,57 @@ a { color: var(--ultramarine); text-underline-offset: .18em; text-decoration-thi
 .hero-roles { margin: 0 0 1.4rem; max-width: var(--measure); }
 .hero-meta  { margin: 0; color: var(--graphite-soft); font-size: 1rem; }
 
-/* a stretched canvas: drawing on the front, a photo taped to the back */
+/* graffiti straight on the brick: the drawing on one side of the toggle, the headshot on the other */
 .hero-sheet {
   position: relative; margin: 0;
   justify-self: center;
   width: min(100%, 440px);
   transform: rotate(-1.2deg);
-  perspective: 1600px;
   --face-pad: clamp(18px, 3vw, 34px);
 }
-.canvas-flip {
-  position: relative; display: grid;
-  transform-style: preserve-3d;
-  transition: transform 640ms var(--ease-in-out);   /* on-screen movement: strong ease-in-out, interruptible */
-  cursor: pointer;
+.canvas-flip { position: relative; display: grid; cursor: pointer; }
+.canvas-face { grid-area: 1 / 1; padding: var(--face-pad); }
+/* no paper: the drawing's background is already transparent, so it reads as painted on the wall.
+   Its pencil stage becomes a white spray outline, the way a piece is sketched before it's filled. */
+.canvas-front .portrait-line { filter: brightness(0) invert(1); }
+.canvas-front .portrait-color { filter: drop-shadow(2px 3px 0 rgba(0, 0, 0, .28)); }
+
+/* --- the photo side --- */
+.stencil { position: absolute; inset: 0; visibility: hidden; pointer-events: none; }
+.hero-canvas.is-sprayed .stencil { visibility: visible; }
+/* the real headshot, unfiltered, with sprayed edges so it sits on the brick like a mural */
+.mural-photo {
+  position: absolute; left: 8%; right: 8%; top: 4%; width: 84%; height: auto; aspect-ratio: 4 / 5;
+  -webkit-mask: url(../img/stencil-block.webp) center / 100% 100% no-repeat; mask: url(../img/stencil-block.webp) center / 100% 100% no-repeat;
+  clip-path: inset(0 100% 0 0);   /* sprays on left to right */
 }
-.hero-canvas.is-flipped .canvas-flip { transform: rotateY(180deg); }
-.canvas-face {
-  grid-area: 1 / 1;
-  padding: var(--face-pad);
-  -webkit-backface-visibility: hidden; backface-visibility: hidden;
-  /* canvas depth: a sliver of the stretched side, then the shadow on the wall */
-  box-shadow: 5px 6px 0 -1px #D6CCB6, 5px 6px 0 0 rgba(43, 42, 40, .12), 0 26px 34px -22px rgba(43, 42, 40, .5);
+/* the tag: hand-sprayed in white with a dark drop, so it reads on the brick (well over 4.5:1) */
+.stencil-tag {
+  position: absolute; left: 5%; right: 5%; bottom: 2%; margin: 0;
+  font-family: "Permanent Marker", var(--f-hand); font-size: clamp(1.05rem, 1.75vw, 1.35rem); line-height: 1.2;
+  color: #FBF9F4; text-align: center; text-wrap: balance;
+  text-shadow: 2px 2px 0 #1E1D1B, 0 0 6px rgba(251, 249, 244, .35);
+  transform: rotate(-3deg);
+  clip-path: inset(-20% 100% -20% 0);
 }
-.canvas-front {
-  background-color: #F8F5EE;
-  /* primed canvas weave */
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6'%3E%3Cpath d='M0 1.5h6M0 4.5h6' stroke='%23000' stroke-opacity='.035'/%3E%3Cpath d='M1.5 0v6M4.5 0v6' stroke='%23000' stroke-opacity='.025'/%3E%3C/svg%3E");
+.stencil-can { position: absolute; left: 0; top: 0; width: 34%; height: auto; opacity: 0; pointer-events: none; }
+
+/* little marks already on the brick beside the piece */
+.wall-mark { position: absolute; z-index: -1; pointer-events: none; }
+.wall-mark--star { width: 46px; left: -40px; top: 12%; fill: var(--cad-yellow); transform: rotate(-12deg); opacity: .9; }
+.wall-mark--crown { width: 64px; right: -50px; bottom: 22%; fill: none; stroke: #FBF9F4; stroke-width: 3.5; stroke-linejoin: round; transform: rotate(8deg); opacity: .85; }
+
+@media (prefers-reduced-motion: reduce) {
+  /* no spraying: the two sides crossfade in place */
+  .mural-photo, .stencil-tag { clip-path: none; }
+  .stencil { opacity: 0; transition: opacity 200ms ease, visibility 0s 200ms; }
+  .hero-canvas.is-sprayed .stencil { opacity: 1; transition: opacity 200ms ease; }
+  .canvas-front { transition: opacity 200ms ease; }
+  .hero-canvas.is-sprayed .canvas-front { opacity: 0; }
+  .stencil-can { display: none; }
 }
-.canvas-back {
-  transform: rotateY(180deg);
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.1rem;
-  /* raw linen inside the wooden stretcher bars */
-  background-color: #CDBB98;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='5' height='5'%3E%3Cpath d='M0 1.25h5M0 3.75h5' stroke='%235E4A2C' stroke-opacity='.12'/%3E%3Cpath d='M1.25 0v5M3.75 0v5' stroke='%235E4A2C' stroke-opacity='.09'/%3E%3C/svg%3E");
-  box-shadow: inset 0 0 0 14px #B88F5E, inset 0 0 0 15px rgba(43, 42, 40, .25), inset 0 0 22px 15px rgba(43, 42, 40, .25),
-              5px 6px 0 -1px #D6CCB6, 0 26px 34px -22px rgba(43, 42, 40, .5);
-}
-.canvas-print { position: relative; display: block; width: 70%; transform: rotate(1.6deg); }
-/* handwritten on the back of the canvas, in graphite on the raw linen (about 7:1) */
-.canvas-inscription {
-  margin: 0; max-width: 82%;
-  font-family: var(--f-hand); font-size: clamp(1.05rem, 1.7vw, 1.3rem); line-height: 1.3;
-  color: var(--graphite); text-align: center; text-wrap: balance;
-  transform: rotate(-1.5deg);
-}
-.canvas-photo {
-  display: block; width: 100%; height: auto;
-  padding: 7px; background: #fff;
-  box-shadow: 0 10px 16px -10px rgba(43, 42, 40, .55);
-}
-.canvas-print::before, .card-photo::before { /* tape holding the photo */
+
+.card-photo::before { /* tape holding the photo */
   content: ""; position: absolute; z-index: 1; top: -11px; left: 50%; width: 90px; height: 24px; margin-left: -45px;
   background: var(--tape); transform: rotate(-4deg);
   clip-path: polygon(4% 8%, 12% 0, 100% 6%, 96% 35%, 100% 70%, 95% 100%, 0 92%, 4% 60%, 0 30%);
@@ -254,13 +254,6 @@ a { color: var(--ultramarine); text-underline-offset: .18em; text-decoration-thi
 .canvas-turn:active .canvas-turn-icon { transform: scale(.94); }
 
 @media (prefers-reduced-motion: reduce) {
-  /* no spin: the two sides crossfade in place */
-  .canvas-flip { transition: none; }
-  .hero-canvas.is-flipped .canvas-flip { transform: none; }
-  .canvas-back { transform: none; opacity: 0; transition: opacity 200ms ease; }
-  .canvas-front { transition: opacity 200ms ease; }
-  .hero-canvas.is-flipped .canvas-back { opacity: 1; }
-  .hero-canvas.is-flipped .canvas-front { opacity: 0; }
   .canvas-turn-icon, .canvas-turn-label { transition: none; }
   .canvas-turn:hover .canvas-turn-icon { transform: none; }
 }
@@ -321,7 +314,10 @@ a { color: var(--ultramarine); text-underline-offset: .18em; text-decoration-thi
   .note--hero { left: -2.5rem; }
   .hero-sheet { margin-bottom: 5.5rem; }   /* room for the two-line note under the canvas */
   .note--hero .note-text { max-width: 11rem; }
-  .canvas-back { box-shadow: inset 0 0 0 9px #B88F5E, inset 0 0 0 10px rgba(43, 42, 40, .25), inset 0 0 16px 10px rgba(43, 42, 40, .25), 5px 6px 0 -1px #D6CCB6, 0 26px 34px -22px rgba(43, 42, 40, .5); }
+  .mural-photo { left: 12%; right: 12%; width: 76%; top: 3%; }
+  .stencil-tag { font-size: .95rem; bottom: 3%; }
+  .wall-mark--star { left: -30px; width: 36px; }
+  .wall-mark--crown { right: -34px; width: 48px; }
   .hero { padding-bottom: 5rem; }
   .masthead { justify-content: flex-start; }
 }
