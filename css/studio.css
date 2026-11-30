@@ -63,6 +63,7 @@ img, svg { display: block; max-width: 100%; height: auto; }
 h1, h2, h3, h4, .section-title, .spread-sub, .swatch-name, .swatch-kind, .cherubs-kind,
 .note, .stage-cap, figcaption, .bb-status, .contact-lede, .card-lede { text-wrap: balance; }
 p, li, dd, blockquote { text-wrap: pretty; }   /* long quotes too: balance gives up past a few lines */
+.nowrap { white-space: nowrap; }   /* hyphenated terms never split at the hyphen */
 /* the lede breaks at its comma, never mid-phrase */
 .hero-lede .phrase { display: inline-block; text-wrap: balance; }
 
@@ -991,7 +992,7 @@ body { cursor: crosshair; }   /* the real cursor stays; it just reads as "you ca
 .hero-copy .hero-name { font-size: min(9.5rem, 21.5cqi); }
 .hero-copy .hero-lede, .hero-copy .hero-roles { margin-inline: auto; }
 .hero-copy .hero-lede { max-width: 34ch; }
-.hero-copy .hero-roles { max-width: 40ch; }
+.hero-copy .hero-roles { max-width: 60ch; text-wrap: balance; }
 .contact-copy { transform: rotate(.5deg); }
 .hero-copy::before, .contact-copy::before {
   content: ""; position: absolute; top: -12px; left: 2.5rem; width: 110px; height: 28px;
@@ -1082,6 +1083,7 @@ body { cursor: crosshair; }   /* the real cursor stays; it just reads as "you ca
 }
 @media (max-width: 760px) {
   .hero-copy, .contact-copy { padding: 1.4rem 1.1rem; }
+  .hero-copy .hero-lede { font-size: 1.32rem; }   /* each phrase fits in two even lines */
   .cherub { width: 56px; height: 56px; }
   .cherub svg { width: 46px; }
 }
