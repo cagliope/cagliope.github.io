@@ -50,6 +50,96 @@
     });
   }
 
+  /* ---------- THE WALL: tap bare brick to spray it. Clears on reload; nothing is stored. ---------- */
+  var layer = document.querySelector('.spray-layer');
+  var dock = document.querySelector('[data-cherub]');
+  var ink = '#F2B705';   // yellow pops hardest on red brick
+  // full URLs: a url() inside a custom property would otherwise resolve against the stylesheet
+  var MASKS = ['img/spray-0.webp', 'img/spray-1.webp', 'img/spray-2.webp'].map(function (p) { return new URL(p, document.baseURI).href; });
+  // anything on paper, or anything you can use, is never sprayed
+  var NOT_WALL = 'a, button, input, label, select, textarea, canvas, img, svg, figure, dialog, ' +
+                 '.paper-col, .hero-copy, .contact-copy, .doodle, .masthead ul, .site-foot, .cherub-dock';
+  function isWall(el) { return !!el && !el.closest(NOT_WALL); }
+
+  function sprayAt(pageX, pageY) {
+    if (!layer) return;
+    var s = document.createElement('span');
+    var size = 150 + Math.random() * 110;
+    s.className = 'spray';
+    s.style.left = pageX + 'px'; s.style.top = pageY + 'px';
+    s.style.setProperty('--s', Math.round(size) + 'px');
+    s.style.setProperty('--r', Math.round(Math.random() * 360) + 'deg');
+    s.style.setProperty('--m', 'url(' + MASKS[Math.floor(Math.random() * MASKS.length)] + ')');
+    s.style.setProperty('--ink', ink);
+    layer.appendChild(s);
+    if (layer.children.length > 160) layer.removeChild(layer.firstChild);   // keep the page light
+  }
+
+  document.addEventListener('click', function (e) {
+    if (e.button !== 0 || !isWall(e.target)) return;
+    if (window.getSelection && String(window.getSelection())) return;      // a text selection isn't a tap
+    sprayAt(e.pageX, e.pageY);
+  });
+
+  if (dock) (function () {
+    var cherub = dock.querySelector('.cherub');
+    var fan = dock.querySelector('.can-fan');
+    var cans = [].slice.call(dock.querySelectorAll('.can'));
+    function setOpen(open) {
+      dock.classList.toggle('is-open', open);
+      cherub.setAttribute('aria-expanded', String(open));
+      fan.inert = !open;
+      if (open) (cans.filter(function (c) { return c.getAttribute('aria-pressed') === 'true'; })[0] || cans[0]).focus({ preventScroll: true });
+    }
+    cherub.addEventListener('click', function () { setOpen(!dock.classList.contains('is-open')); });
+    cans.forEach(function (c) {
+      c.addEventListener('click', function () {
+        ink = c.getAttribute('data-ink');
+        dock.style.setProperty('--ink', ink);
+        cans.forEach(function (o) { o.setAttribute('aria-pressed', String(o === c)); });
+        setOpen(false);
+        cherub.focus({ preventScroll: true });
+      });
+    });
+    // keyboard and switch users: spray a few marks onto brick that's on screen right now
+    dock.querySelector('[data-spray-now]').addEventListener('click', function () {
+      var made = 0;
+      for (var t = 0; t < 60 && made < 3; t++) {
+        var x = Math.random() * window.innerWidth, y = Math.random() * window.innerHeight;
+        if (isWall(document.elementFromPoint(x, y))) { sprayAt(x + window.scrollX, y + window.scrollY); made++; }
+      }
+    });
+    dock.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && dock.classList.contains('is-open')) { setOpen(false); cherub.focus(); }
+    });
+    document.addEventListener('pointerdown', function (e) {
+      if (dock.classList.contains('is-open') && !dock.contains(e.target)) setOpen(false);
+    });
+    dock.querySelector('.cherub-close').addEventListener('click', function () {
+      setOpen(false);
+      dock.hidden = true;          // back on the next visit; spraying keeps the last ink
+    });
+  })();
+
+  /* ---------- HERO CANVAS: turn it over to see the photo on the back ---------- */
+  var flipRoot = document.querySelector('[data-flip-root]');
+  if (flipRoot) (function () {
+    var btn = flipRoot.querySelector('[data-flip]');
+    var front = flipRoot.querySelector('.canvas-front');
+    var back = flipRoot.querySelector('.canvas-back');
+    var flipped = false;
+    function setFace(f) {
+      flipped = f;
+      flipRoot.classList.toggle('is-flipped', f);
+      btn.textContent = f ? 'Turn it back' : 'Turn it over';
+      // only the side facing you is read out and reachable
+      back.inert = !f; back.setAttribute('aria-hidden', String(!f));
+      front.inert = f; front.setAttribute('aria-hidden', String(f));
+    }
+    btn.addEventListener('click', function () { setFace(!flipped); });
+    flipRoot.querySelector('.canvas-flip').addEventListener('click', function () { setFace(!flipped); });
+  })();
+
   /* ---------- LIGHTBOX: one native dialog for the whole site ---------- */
   var lb = document.querySelector('.lightbox');
   function openLightbox(img, caption, tall) {

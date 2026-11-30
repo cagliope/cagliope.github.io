@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="css/studio.css">
 </head>
 <body>
+<div class="spray-layer" aria-hidden="true"></div>
 <a class="skip" href="#work">Skip to the work</a>
 
 <header class="masthead">
@@ -35,9 +36,12 @@
       <p class="hero-lede">I teach people to see, and I design so people can&nbsp;see.</p>
       <p class="hero-roles">I research and design products, make brand and marketing work that earns attention, and teach K–5 visual art at Fletcher Elementary.</p>
       <p class="hero-meta">Based in Beaumont, Texas. I work in English and Spanish.</p>
+      <p class="hero-hint">Tap the brick wall to spray it. The cherub in the corner holds the paint.</p>
     </div>
 
-    <figure class="sheet hero-sheet">
+    <figure class="hero-sheet hero-canvas" data-flip-root>
+      <div class="canvas-flip">
+      <div class="canvas-face canvas-front">
       <div class="portrait" data-portrait>
         <svg class="portrait-line" viewBox="0 0 668 980" aria-hidden="true" focusable="false">
           <defs>
@@ -55,6 +59,14 @@
         <img class="portrait-color" src="img/portrait-color.webp" width="668" height="980"
              alt="Illustrated self portrait of Cameron Glenn: an oval face looking up with blue eyes, wavy brown hair, a white collar and grey sneakers">
       </div>
+      </div>
+      <!-- the back of the canvas: raw linen, stretcher bars, and a photo taped on -->
+      <div class="canvas-face canvas-back" aria-hidden="true" inert>
+        <span class="canvas-print"><img class="canvas-photo" src="img/headshot.webp" width="800" height="1000" loading="lazy"
+             alt="Photo of Cameron Glenn smiling, with wavy auburn hair and a moustache, wearing a blue polo shirt"></span>
+      </div>
+      </div>
+      <button class="canvas-turn" type="button" data-flip>Turn it over</button>
       <figcaption class="note note--hero">
         <svg class="note-arrow" viewBox="0 0 80 60" aria-hidden="true" focusable="false"><path d="M10 54 C 16 34, 34 16, 66 8 M66 8 L 53 4 M66 8 L 57 18"/></svg>
         <span class="note-text">The lesson begins.</span>
@@ -62,11 +74,13 @@
     </figure>
   </section>
 
+  <!-- the work is pasted up on a long sheet of newsprint; brick shows at the sides -->
+  <div class="paper-col">
   <!-- CONTENTS: the work, laid out as paint on a palette -->
   <section id="work" class="work" aria-labelledby="work-h">
     <div class="work-intro">
       <h2 id="work-h" class="section-title">The work</h2>
-      <p>Three case studies across UX and marketing, plus a drawer of brand and visual work.</p>
+      <p>Four case studies across UX and marketing, plus a drawer of brand and visual work.</p>
       <p class="note note--work">Pick a color to start.
         <svg class="note-arrow" viewBox="0 0 80 60" aria-hidden="true" focusable="false"><path d="M6 14 C 30 8, 56 18, 70 44 M70 44 L 58 40 M70 44 L 72 31"/></svg>
       </p>
@@ -93,52 +107,64 @@
       </svg>
 
       <ul class="swatches">
-        <li class="swatch" style="--paint: var(--ultramarine)" data-pos="1">
+        <li class="swatch" style="--paint: var(--violet)">
+          <a href="#second-nature">
+            <span class="blob-wrap"><svg class="blob" viewBox="0 0 120 100" aria-hidden="true" focusable="false">
+              <path class="blob-paint" d="M56 5 C 88 2, 116 26, 112 52 C 108 80, 86 96, 58 95 C 28 94, 5 76, 8 48 C 11 22, 28 7, 56 5 Z"/>
+              <path class="blob-shade" d="M56 5 C 88 2, 116 26, 112 52 C 108 80, 86 96, 58 95 C 28 94, 5 76, 8 48 C 11 22, 28 7, 56 5 Z"/>
+              <path class="blob-ridge" d="M26 66 C 42 50, 58 74, 80 54 M64 80 L 86 74"/>
+              <g class="gloss"><ellipse cx="43" cy="31" rx="19" ry="8" transform="rotate(-17 43 31)"/><circle cx="73" cy="23" r="3.1"/></g>
+            </svg></span>
+            <span class="swatch-name">Second Nature</span>
+            <span class="swatch-kind">AI companion for glucose monitoring</span>
+          </a>
+        </li>
+        <li class="swatch" style="--paint: var(--ultramarine)">
           <a href="#echoes">
-            <svg class="blob" viewBox="0 0 120 100" aria-hidden="true" focusable="false">
+            <span class="blob-wrap"><svg class="blob" viewBox="0 0 120 100" aria-hidden="true" focusable="false">
               <path class="blob-paint" d="M58 6 C 84 4, 112 18, 114 44 C 116 70, 96 94, 64 95 C 34 96, 8 82, 6 56 C 4 30, 30 8, 58 6 Z"/>
               <path class="blob-shade" d="M58 6 C 84 4, 112 18, 114 44 C 116 70, 96 94, 64 95 C 34 96, 8 82, 6 56 C 4 30, 30 8, 58 6 Z"/>
               <path class="blob-ridge" d="M26 66 C 42 50, 58 74, 80 54 M64 80 L 86 74"/>
               <g class="gloss"><ellipse cx="42" cy="32" rx="19" ry="8" transform="rotate(-18 42 32)"/><circle cx="72" cy="24" r="3.2"/></g>
-            </svg>
-            <span class="swatch-text"><span class="swatch-name">Echoes of Resistance</span>
-            <span class="swatch-kind">UX and information architecture for a museum kiosk</span></span>
+            </svg></span>
+            <span class="swatch-name">Echoes of Resistance</span>
+            <span class="swatch-kind">UX and IA for a museum kiosk</span>
           </a>
         </li>
-        <li class="swatch" style="--paint: var(--sap-green)" data-pos="2">
+        <li class="swatch" style="--paint: var(--sap-green)">
           <a href="#flourish">
-            <svg class="blob" viewBox="0 0 120 100" aria-hidden="true" focusable="false">
+            <span class="blob-wrap"><svg class="blob" viewBox="0 0 120 100" aria-hidden="true" focusable="false">
               <path class="blob-paint" d="M50 8 C 78 2, 110 12, 115 38 C 120 62, 104 90, 74 94 C 44 98, 12 88, 7 62 C 2 38, 22 14, 50 8 Z"/>
               <path class="blob-shade" d="M50 8 C 78 2, 110 12, 115 38 C 120 62, 104 90, 74 94 C 44 98, 12 88, 7 62 C 2 38, 22 14, 50 8 Z"/>
               <path class="blob-ridge" d="M26 66 C 42 50, 58 74, 80 54 M64 80 L 86 74"/>
               <g class="gloss"><ellipse cx="44" cy="30" rx="20" ry="8" transform="rotate(-14 44 30)"/><circle cx="76" cy="22" r="3"/></g>
-            </svg>
-            <span class="swatch-text"><span class="swatch-name">The Simple Flourish</span>
-            <span class="swatch-kind">Marketing campaign and content strategy for a consultancy</span></span>
+            </svg></span>
+            <span class="swatch-name">The Simple Flourish</span>
+            <span class="swatch-kind">Marketing campaign and content strategy</span>
           </a>
         </li>
-        <li class="swatch" style="--paint: var(--cad-red)" data-pos="3">
+        <li class="swatch" style="--paint: var(--cad-red)">
           <a href="#animazed">
-            <svg class="blob" viewBox="0 0 120 100" aria-hidden="true" focusable="false">
+            <span class="blob-wrap"><svg class="blob" viewBox="0 0 120 100" aria-hidden="true" focusable="false">
               <path class="blob-paint" d="M62 5 C 92 8, 116 30, 112 56 C 108 82, 84 97, 56 94 C 26 91, 4 74, 8 46 C 12 20, 34 3, 62 5 Z"/>
               <path class="blob-shade" d="M62 5 C 92 8, 116 30, 112 56 C 108 82, 84 97, 56 94 C 26 91, 4 74, 8 46 C 12 20, 34 3, 62 5 Z"/>
               <path class="blob-ridge" d="M26 66 C 42 50, 58 74, 80 54 M64 80 L 86 74"/>
               <g class="gloss"><ellipse cx="46" cy="30" rx="18" ry="8" transform="rotate(-20 46 30)"/><circle cx="74" cy="22" r="3"/></g>
-            </svg>
-            <span class="swatch-text"><span class="swatch-name">Animazed</span>
-            <span class="swatch-kind">UX research and redesign for an online fandom store</span></span>
+            </svg></span>
+            <span class="swatch-name">Animazed</span>
+            <span class="swatch-kind">UX redesign for an online fandom store</span>
           </a>
         </li>
-        <li class="swatch" style="--paint: var(--cad-yellow)" data-pos="4">
+        <li class="swatch" style="--paint: var(--cad-yellow)">
           <a href="#visual">
-            <svg class="blob" viewBox="0 0 120 100" aria-hidden="true" focusable="false">
+            <span class="blob-wrap"><svg class="blob" viewBox="0 0 120 100" aria-hidden="true" focusable="false">
               <path class="blob-paint" d="M54 4 C 86 0, 114 22, 113 50 C 112 78, 90 96, 60 96 C 30 96, 6 78, 7 50 C 8 24, 24 7, 54 4 Z"/>
               <path class="blob-shade" d="M54 4 C 86 0, 114 22, 113 50 C 112 78, 90 96, 60 96 C 30 96, 6 78, 7 50 C 8 24, 24 7, 54 4 Z"/>
               <path class="blob-ridge" d="M26 66 C 42 50, 58 74, 80 54 M64 80 L 86 74"/>
               <g class="gloss"><ellipse cx="42" cy="30" rx="19" ry="8" transform="rotate(-16 42 30)"/><circle cx="72" cy="22" r="3"/></g>
-            </svg>
-            <span class="swatch-text"><span class="swatch-name">Visual work</span>
-            <span class="swatch-kind">Brand, packaging and 3D, including Cloud 9 Cherubs</span></span>
+            </svg></span>
+            <span class="swatch-name">Visual work</span>
+            <span class="swatch-kind">Brand, packaging and 3D</span>
           </a>
         </li>
       </ul>
@@ -151,6 +177,129 @@
         <stop offset="1" stop-color="#000" stop-opacity=".28"/>
       </radialGradient>
     </svg>
+  </section>
+
+  <!-- SPREAD: Second Nature, with Gaia -->
+  <section id="second-nature" class="spread" style="--paint: var(--violet)" aria-labelledby="sn-h" data-spread>
+    <header class="spread-head">
+      <div class="spread-title">
+        <h2 id="sn-h" class="section-title">Second Nature, with Gaia</h2>
+        <svg class="spread-stroke" viewBox="0 0 400 24" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M4 12 C 84 4, 176 17, 254 9 S 362 8, 396 13 L 393 20 C 322 15, 244 22, 164 18 S 46 22, 5 19 Z"/></svg>
+        <p class="spread-sub">An AI companion for continuous glucose monitoring</p>
+      </div>
+      <dl class="spread-meta">
+        <div><dt>Role</dt><dd>Product designer and AI architect</dd></div>
+        <div><dt>Type</dt><dd>AI-powered prototype</dd></div>
+        <div><dt>Skills</dt><dd>API and LLM design</dd></div>
+        <div><dt>Tools</dt><dd>React, Claude Sonnet</dd></div>
+        <div><dt>Year</dt><dd>2026</dd></div>
+      </dl>
+    </header>
+
+    <div class="book">
+      <div class="page page--text">
+        <article class="beat" data-stage="0">
+          <h3>The project</h3>
+          <p>Second Nature is a fully functional AI-powered glucose management prototype built from personal experience with diabetes. It features Gaia, an AI companion powered by Claude that reads CGM (Continuous Glucose Monitor) data in real time, interprets glucose trends, and delivers intelligent interventions through a tiered communication system of text alerts, voice calls, and emergency escalation.</p>
+          <p>Grounded in peer-reviewed CGM research, the project addresses a gap that clinical data consistently confirms: the technology to monitor glucose already exists, but the emotionally intelligent layer that helps people act on that data, with confidence and without anxiety, does not. Second Nature is that layer.</p>
+          <ul>
+            <li><b>Gaia AI companion.</b> Reads your glucose readings, interprets trends, and responds with warm, contextual guidance.</li>
+            <li><b>Live CGM simulator.</b> Real-time glucose simulation with trend arrows, a time-in-range chart, and full reading history.</li>
+            <li><b>Simulated insulin pump.</b> Basal rate controls, correction bolus delivery, and a delivery log.</li>
+            <li><b>Sub-user and notification system.</b> Caregivers and family members receive their own notification layer, transforming passive worry into actionable awareness.</li>
+          </ul>
+        </article>
+        <article class="beat" data-stage="0">
+          <h3>What the evidence says</h3>
+          <p>Before designing Gaia's intervention logic and communication system, I grounded the project in peer-reviewed CGM research and industry analysis. The findings consistently pointed to the same gap: the technology to monitor glucose in real time already exists. What's missing is an intelligent, emotionally aware layer that helps people act on that data with confidence.</p>
+          <ul>
+            <li><b>15–34% Time in Range improvement.</b> CGM use consistently improves Time in Range across both Type 1 and Type 2 diabetes populations, the single most meaningful measure of day-to-day glycemic health.</li>
+            <li><b>HbA1c is insufficient alone.</b> Research published in Frontiers in Endocrinology (2025) confirms that traditional HbA1c markers are insufficient for capturing short-term glycemic fluctuations, making real-time CGM data and metrics like Glucose Variability essential.</li>
+            <li><b>AID is the next frontier.</b> CGM is increasingly integrated with Automated Insulin Delivery systems, closing the loop between glucose sensing and insulin response.</li>
+          </ul>
+          <p class="beat-source">Sources: PubMed Central PMC12146165. Roche Diagnostics 2025. Frontiers in Endocrinology 10.3389/fendo.2025.1583227.</p>
+          <p>The research confirmed three design mandates. Gaia needed to interpret real-time data intelligently, not just surface it. The gap between sensing and acting is where people get hurt, so a CGM that alerts but doesn't guide leaves users to make high-stakes decisions alone. And AI-assisted insulin delivery is where the field is moving, so Gaia's pump communication is aligned with the clinical trajectory of diabetes technology.</p>
+        </article>
+        <article class="beat" data-stage="0">
+          <h3>Design process</h3>
+          <p><b>Research.</b> Explored existing CGM interfaces (Dexcom, Libre) to identify pain points around alert fatigue, data density, and lack of emotional context.</p>
+          <p><b>AI design.</b> Crafted Gaia's personality through prompt engineering: warm, concise, and medically responsible. Designed the JSON response schema to drive UI decisions.</p>
+          <p><b>Prototype.</b> Built a fully functional React prototype with live CGM simulation, Claude API integration, and pump controls, deployable as a single artifact.</p>
+          <blockquote class="beat-quote">What if your glucose monitor could communicate blood sugar changes and deliver insulin therapy from a simple phone call or text message?</blockquote>
+        </article>
+        <article class="beat" data-stage="1">
+          <aside class="note note--margin" aria-label="Margin note">Each alert only escalates as far as the reading demands.</aside>
+          <h3>Communication and intervention</h3>
+          <p>One of the most critical design decisions was a tiered response system, where Gaia doesn't just observe glucose data, she acts on it. The communication layer has three levels of escalating urgency, each matched to the clinical severity of the glucose event.</p>
+          <ol class="tiers">
+            <li><b>Text alert, for a mild deviation.</b> Triggered when glucose drifts outside the user's personal target range, typically above 180 or below 80 mg/dL. Gaia sends a concise SMS with the current reading, trend direction, and a suggested action.</li>
+            <li><b>Voice call, for a critical high at 300 mg/dL or more.</b> Gaia calls to communicate the severity and confirm the user is responsive. If the user confirms, Gaia delivers the suggested bolus via the pump and monitors the response. If there's no response, Gaia notifies the designated emergency contact.</li>
+            <li><b>Emergency call, for a severe low under 55 mg/dL.</b> Gaia immediately places a voice call. If the user is unresponsive and has pre-authorized emergency escalation, Gaia can contact emergency services or a trusted contact with location and glucose data.</li>
+          </ol>
+          <p>Emergency escalation is opt-in and requires explicit authorization during onboarding. Gaia never contacts authorities without prior consent. User autonomy and privacy are core design principles.</p>
+        </article>
+        <article class="beat" data-stage="2">
+          <h3>AI to pump communication</h3>
+          <p>When authorized, Gaia communicates directly with the wireless pump to calculate and deliver a correction bolus based on the current glucose reading, sensitivity factor, and carb ratio. The pump confirms delivery and Gaia monitors the subsequent trend, closing the loop between AI insight and physical intervention.</p>
+          <p>In the prototype, Gaia suggests the dose and you confirm or dismiss it before anything is delivered.</p>
+        </article>
+        <article class="beat" data-stage="3">
+          <h3>Where it comes from</h3>
+          <p>I was diagnosed with diabetes at 16. At that age, no one hands you a manual. You're handed a device and told to figure it out. Second Nature was built from that experience. The goal was never to replace medical care. It was to fill the space between appointments, between alerts, between the moments when you're alone and don't know if your reading means you need to act right now.</p>
+          <p>My mother is also diabetic. I traveled frequently for work, and the distance never fully quieted the worry: what happens if she has a severe low and no one is nearby? That fear became a design brief.</p>
+          <blockquote class="beat-quote">Second Nature isn't a medical device. It's the companion I wish I'd had at 16, and the safety net I wanted my mother to have while I was away.</blockquote>
+        </article>
+        <article class="beat" data-stage="3">
+          <h3>How that became UX</h3>
+          <p><b>Language that belongs in a diabetic's life.</b> Terms like bolus, basal rate, mg/dL, and time-in-range aren't jargon here. They're the language users already speak, so onboarding doesn't stop to explain what a CGM is.</p>
+          <p><b>Notifications that give agency, not anxiety.</b> Sub-users, like family members and caregivers, get their own layer of visibility. A caregiver doesn't have to wonder. They're notified.</p>
+          <p><b>Never miss a bolus or an emergency.</b> When glucose climbs above threshold, Gaia doesn't wait for the user to remember. The design removes the single biggest point of human error in daily insulin therapy.</p>
+          <p><b>A natural addition to daily life.</b> Mobile-first, with a conversational tone and ambient design language, so diabetes care feels less like a chore and more like something that happens in the background.</p>
+        </article>
+        <article class="beat" data-stage="3">
+          <h3>How Gaia moved users</h3>
+          <p>The prototype was tested across a range of glucose scenarios, from severe lows to critical highs.</p>
+          <ul>
+            <li><b>100% alert acknowledgment.</b> Every critical glucose alert from Gaia was acknowledged by testers.</li>
+            <li><b>4.8 out of 5 companion satisfaction</b> for Gaia's tone, clarity, and emotional awareness.</li>
+            <li><b>3× faster correction response</b> to high glucose events with Gaia's guidance than without.</li>
+            <li><b>92% would use it daily</b> as part of their diabetes management routine.</li>
+          </ul>
+          <blockquote class="beat-quote">When Gaia called me for the low glucose scenario, it didn't feel like a machine. It felt like someone actually paying attention.<cite>Sarah M., Type 1, tested the 60 mg/dL scenario</cite></blockquote>
+          <blockquote class="beat-quote">Gaia explained why the dose made sense. I didn't just have to trust a number.<cite>David R., Type 2, tested the 320 mg/dL scenario</cite></blockquote>
+          <blockquote class="beat-quote">I felt involved without being intrusive.<cite>Maria L., caregiver, tested the notification system</cite></blockquote>
+        </article>
+        <article class="beat" data-stage="3">
+          <h3>Outcome</h3>
+          <p>Second Nature demonstrated that AI agency in health-tech isn't just about automation. It's about presence. Users didn't just appreciate Gaia's accuracy; they valued being heard during moments of physical vulnerability. The prototype validated that a conversational AI companion, designed with empathy at its core, can meaningfully reduce the emotional burden of chronic illness management.</p>
+          <p><a class="proto-link" href="second-nature/prototype.html">Try the prototype</a></p>
+        </article>
+      </div>
+
+      <div class="page page--stage">
+        <div class="stage">
+          <ol class="stage-steps" aria-label="Prototype tour">
+            <li data-step="dash">Dashboard</li>
+            <li data-step="notif">Alerts</li>
+            <li data-step="pump">Pump</li>
+            <li data-step="hist">History</li>
+          </ol>
+          <div class="stage-frame">
+            <figure class="stage-fig is-on" data-step="dash"><img src="img/sn-dashboard.webp" width="1263" height="1425" alt="Second Nature dashboard: Gaia notes 187 mg/dL trending up and suggests a 1 unit correction, above a glucose chart and time-in-range bar"><figcaption>Dashboard, with Gaia's suggestion at 187 mg/dL</figcaption></figure>
+            <figure class="stage-fig" data-step="notif"><img src="img/sn-notifications.webp" width="1263" height="1173" loading="lazy" alt="Notifications tab: contact settings with calls and texts selected, and a log of Gaia's call and text messages"><figcaption>Notifications, with Gaia's message log</figcaption></figure>
+            <figure class="stage-fig" data-step="pump"><img src="img/sn-pump.webp" width="1263" height="1173" loading="lazy" alt="Pump tab: basal rate control, quick bolus buttons and an empty delivery log"><figcaption>Simulated insulin pump</figcaption></figure>
+            <figure class="stage-fig" data-step="hist"><img src="img/sn-history.webp" width="1263" height="1173" loading="lazy" alt="History tab: a list of glucose readings, each tagged high or in range, with times"><figcaption>Reading history</figcaption></figure>
+          </div>
+          <div class="stage-bar">
+            <p class="stage-cap" aria-live="polite"></p>
+            <div class="stage-zooms">
+              <a class="stage-zoom" href="second-nature/prototype.html">Try it</a>
+              <button class="stage-zoom" type="button" data-zoom><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M8.5 3.5a5 5 0 1 0 0 10 5 5 0 0 0 0-10Zm3.6 8.6 4.4 4.4M8.5 6v5M6 8.5h5"/></svg>Enlarge</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   </section>
 
   <!-- SPREAD: Echoes of Resistance -->
@@ -511,6 +660,7 @@
     <div class="crit-wall" data-wall>
       <div class="wall-col">
         <article class="card card--lead" style="--tilt:-1.2deg">
+          <span class="card-photo"><img src="img/headshot.webp" width="800" height="1000" loading="lazy" alt="Photo of Cameron Glenn smiling, in a blue polo shirt"></span>
           <h3 class="card-name">Cameron Glenn</h3>
           <p class="card-lede">I run the research, design the system, then build the working prototype. My full stack skill set improves my ability to deliver results grounded in user feedback.</p>
         </article>
@@ -534,7 +684,6 @@
         </article>
         <article class="card" style="--tilt:-1deg">
           <h3>Also in the portfolio</h3>
-          <div class="cv-row"><div><b>Second Nature, with Gaia</b><span>AI companion for continuous glucose monitoring</span></div><span class="cv-tag">Flagship</span></div>
           <div class="cv-row"><div><b>Gleam</b><span>Light as hierarchy, a gaze responsive glass interface</span></div><span class="cv-tag">Concept</span></div>
           <div class="cv-row"><div><b>Non-Profit UX Evaluation</b><span>Usability audit of a donation and volunteer flow</span></div><span class="cv-tag">Research</span></div>
         </article>
@@ -557,6 +706,8 @@
       </div>
     </div>
   </section>
+  </div><!-- /paper column -->
+
   <!-- CONTACT: leave a mark -->
   <section id="contact" class="contact" aria-labelledby="contact-h">
     <div class="doodle">
@@ -596,6 +747,33 @@
 <footer class="site-foot">
   <p>Cameron Glenn. Product designer, UX researcher, marketing designer and K–5 art teacher.</p>
 </footer>
+
+<!-- the paint cherub: holds the spray cans; can be hidden if it's in the way -->
+<div class="cherub-dock" data-cherub style="--ink: #F2B705">
+  <div class="can-fan" id="can-fan" role="group" aria-label="Spray paint colors" inert>
+    <button class="can" type="button" style="--ink:#D2281E; --i:0" data-ink="#D2281E" aria-pressed="false"><svg viewBox="0 0 24 40" aria-hidden="true" focusable="false"><rect x="9" y="1" width="6" height="5" rx="1"/><path class="can-cap" d="M5 6h14l1 6H4z"/><rect class="can-body" x="3" y="11" width="18" height="27" rx="3"/><rect x="3" y="18" width="18" height="8" fill="#FBF9F4"/></svg><span class="sr-only">Cadmium red</span></button>
+    <button class="can" type="button" style="--ink:#F2B705; --i:1" data-ink="#F2B705" aria-pressed="true"><svg viewBox="0 0 24 40" aria-hidden="true" focusable="false"><rect x="9" y="1" width="6" height="5" rx="1"/><path class="can-cap" d="M5 6h14l1 6H4z"/><rect class="can-body" x="3" y="11" width="18" height="27" rx="3"/><rect x="3" y="18" width="18" height="8" fill="#FBF9F4"/></svg><span class="sr-only">Cadmium yellow</span></button>
+    <button class="can" type="button" style="--ink:#1F3FA8; --i:2" data-ink="#1F3FA8" aria-pressed="false"><svg viewBox="0 0 24 40" aria-hidden="true" focusable="false"><rect x="9" y="1" width="6" height="5" rx="1"/><path class="can-cap" d="M5 6h14l1 6H4z"/><rect class="can-body" x="3" y="11" width="18" height="27" rx="3"/><rect x="3" y="18" width="18" height="8" fill="#FBF9F4"/></svg><span class="sr-only">Ultramarine</span></button>
+    <button class="can" type="button" style="--ink:#2F6B3E; --i:3" data-ink="#2F6B3E" aria-pressed="false"><svg viewBox="0 0 24 40" aria-hidden="true" focusable="false"><rect x="9" y="1" width="6" height="5" rx="1"/><path class="can-cap" d="M5 6h14l1 6H4z"/><rect class="can-body" x="3" y="11" width="18" height="27" rx="3"/><rect x="3" y="18" width="18" height="8" fill="#FBF9F4"/></svg><span class="sr-only">Sap green</span></button>
+    <button class="can" type="button" style="--ink:#5B3A8E; --i:4" data-ink="#5B3A8E" aria-pressed="false"><svg viewBox="0 0 24 40" aria-hidden="true" focusable="false"><rect x="9" y="1" width="6" height="5" rx="1"/><path class="can-cap" d="M5 6h14l1 6H4z"/><rect class="can-body" x="3" y="11" width="18" height="27" rx="3"/><rect x="3" y="18" width="18" height="8" fill="#FBF9F4"/></svg><span class="sr-only">Dioxazine violet</span></button>
+    <button class="can-spray" type="button" data-spray-now>Spray the wall</button>
+  </div>
+  <button class="cherub" type="button" aria-expanded="false" aria-controls="can-fan" aria-label="Spray paint: choose a color">
+    <svg viewBox="0 0 80 80" aria-hidden="true" focusable="false">
+      <ellipse class="cherub-halo" cx="40" cy="12" rx="14" ry="4"/>
+      <path class="cherub-line cherub-wing" d="M23 37 C 9 27, 4 43, 14 47 C 7 52, 14 59, 24 52 Z"/>
+      <path class="cherub-line cherub-wing" d="M57 37 C 71 27, 76 43, 66 47 C 73 52, 66 59, 56 52 Z"/>
+      <circle class="cherub-line cherub-face" cx="40" cy="36" r="17"/>
+      <path class="cherub-ink" d="M38 19.5 C 35 14, 44 12.5, 42.5 18"/>
+      <path class="cherub-ink" d="M31 35 q3 3 6 0 M43 35 q3 3 6 0 M37 44 q3 2.6 6 0"/>
+      <circle cx="30" cy="40.5" r="3" fill="#F08F86" opacity=".75"/><circle cx="50" cy="40.5" r="3" fill="#F08F86" opacity=".75"/>
+      <path class="cherub-line cherub-cloud" d="M15 70 c-6 0-9-7-3-10 c0-6 8-8 11-4 c3-6 13-6 15 0 c4-5 13-3 13 3 c5-2 11 2 9 7 c5 1 5 8-1 8 H15 Z"/>
+    </svg>
+  </button>
+  <button class="cherub-close" type="button" aria-label="Hide the paint cherub">
+    <svg viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg>
+  </button>
+</div>
 
 <dialog class="lightbox" aria-label="Enlarged image">
   <form method="dialog"><button class="lightbox-close" type="submit">Close</button></form>
