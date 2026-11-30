@@ -191,14 +191,21 @@ a { color: var(--ultramarine); text-underline-offset: .18em; text-decoration-thi
 }
 .canvas-back {
   transform: rotateY(180deg);
-  display: grid; place-items: center;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.1rem;
   /* raw linen inside the wooden stretcher bars */
   background-color: #CDBB98;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='5' height='5'%3E%3Cpath d='M0 1.25h5M0 3.75h5' stroke='%235E4A2C' stroke-opacity='.12'/%3E%3Cpath d='M1.25 0v5M3.75 0v5' stroke='%235E4A2C' stroke-opacity='.09'/%3E%3C/svg%3E");
   box-shadow: inset 0 0 0 14px #B88F5E, inset 0 0 0 15px rgba(43, 42, 40, .25), inset 0 0 22px 15px rgba(43, 42, 40, .25),
               5px 6px 0 -1px #D6CCB6, 0 26px 34px -22px rgba(43, 42, 40, .5);
 }
-.canvas-print { position: relative; display: block; width: 76%; transform: rotate(1.6deg); }
+.canvas-print { position: relative; display: block; width: 70%; transform: rotate(1.6deg); }
+/* handwritten on the back of the canvas, in graphite on the raw linen (about 7:1) */
+.canvas-inscription {
+  margin: 0; max-width: 82%;
+  font-family: var(--f-hand); font-size: clamp(1.05rem, 1.7vw, 1.3rem); line-height: 1.3;
+  color: var(--graphite); text-align: center; text-wrap: balance;
+  transform: rotate(-1.5deg);
+}
 .canvas-photo {
   display: block; width: 100%; height: auto;
   padding: 7px; background: #fff;
@@ -1018,25 +1025,22 @@ body { cursor: crosshair; }   /* the real cursor stays; it just reads as "you ca
 }
 @keyframes spray-in { from { opacity: 0; transform: rotate(var(--r)) scale(.55); } }
 
-/* --- the paint cherub, bottom left --- */
-.cherub-dock { position: fixed; z-index: 20; left: max(12px, env(safe-area-inset-left)); bottom: max(14px, env(safe-area-inset-bottom)); }
+/* --- the paint button, bottom left: an animated spray can (class names kept from the first cherub version) --- */
+.cherub-dock { --dock: 116px; position: fixed; z-index: 20; left: max(4px, env(safe-area-inset-left)); bottom: max(6px, env(safe-area-inset-bottom)); }
+/* just the can and its spray: no disc, no ring */
 .cherub {
-  display: grid; place-items: center; width: 64px; height: 64px; padding: 0;
-  border: 0; border-radius: 50%; background: var(--coldpress); cursor: pointer;
-  box-shadow: 0 0 0 2px var(--ink), 0 10px 18px -8px rgba(0, 0, 0, .6);
+  display: block; width: var(--dock); height: var(--dock); padding: 0;
+  border: 0; border-radius: 14px; background: none; cursor: pointer;
   touch-action: manipulation;
-  transition: transform 140ms var(--ease-out), box-shadow 150ms ease;
+  transition: transform 140ms var(--ease-out);
 }
-.cherub svg { width: 54px; overflow: visible; }
-.cherub-line { fill: #fff; stroke: var(--graphite); stroke-width: 2; stroke-linejoin: round; }
-.cherub-face { fill: #F6D2B8; stroke-width: 2.2; }
-.cherub-ink { fill: none; stroke: var(--graphite); stroke-width: 2; stroke-linecap: round; }
-.cherub-halo { fill: none; stroke: var(--ink); stroke-width: 3.5; transition: stroke 150ms ease; }
+.cherub:focus-visible { outline-offset: 0; }
+.paint-can-icon, .paint-can-icon img { display: block; width: var(--dock); height: var(--dock); }   /* transparent GIF; its soft edges are matched to the brick's mortar */
 .cherub:active { transform: scale(.95); }
 @media (hover: hover) and (pointer: fine) { .cherub:hover { transform: translateY(-2px); } }
 
 .cherub-close {
-  position: absolute; top: -8px; right: -10px;
+  position: absolute; top: 4px; left: 4px;   /* the empty top-left corner; the spray fills the top right */
   display: grid; place-items: center; width: 28px; height: 28px; padding: 0;
   border: 1.5px solid var(--graphite); border-radius: 50%; background: var(--coldpress); color: var(--graphite);
   cursor: pointer; touch-action: manipulation;
@@ -1045,9 +1049,9 @@ body { cursor: crosshair; }   /* the real cursor stays; it just reads as "you ca
 .cherub-close::after { content: ""; position: absolute; inset: -8px; } /* 44px hit area */
 
 /* the fan of cans: springs out of the cherub, in an arc up and to the right */
-.can-fan { position: absolute; left: 0; bottom: 0; width: 64px; height: 64px; pointer-events: none; }
+.can-fan { position: absolute; left: 0; bottom: 0; width: var(--dock); height: var(--dock); pointer-events: none; }
 .can {
-  position: absolute; left: 12px; bottom: 6px; width: 40px; height: 52px; padding: 4px 0 0;
+  position: absolute; left: calc((var(--dock) - 40px) / 2); bottom: calc((var(--dock) - 52px) / 2); width: 40px; height: 52px; padding: 4px 0 0;
   border: 0; border-radius: 10px; background: var(--coldpress); cursor: pointer;
   box-shadow: 0 8px 14px -8px rgba(0, 0, 0, .6);
   opacity: 0; transform: translate(0, 0) scale(.6);
@@ -1067,25 +1071,37 @@ body { cursor: crosshair; }   /* the real cursor stays; it just reads as "you ca
 .cherub-dock.is-open .can-fan { pointer-events: auto; }
 .cherub-dock.is-open .can { opacity: 1; transform: translate(var(--x), var(--y)); transition-delay: calc(var(--i) * 18ms); }
 .cherub-dock.is-open .can-spray { opacity: 1; transform: none; }
-/* a quarter circle, radius ~100px: straight up, round to the right */
-.can:nth-child(1) { --x: 0px;   --y: -100px; }
-.can:nth-child(2) { --x: 38px;  --y: -92px; }
-.can:nth-child(3) { --x: 71px;  --y: -71px; }
-.can:nth-child(4) { --x: 92px;  --y: -38px; }
-.can:nth-child(5) { --x: 100px; --y: 0px; }
-.can-spray { left: 168px; }
+/* a quarter circle, radius ~112px: straight up, round to the right */
+.can:nth-child(1) { --x: 0px;   --y: -112px; }
+.can:nth-child(2) { --x: 43px;  --y: -103px; }
+.can:nth-child(3) { --x: 79px;  --y: -79px; }
+.can:nth-child(4) { --x: 103px; --y: -43px; }
+.can:nth-child(5) { --x: 112px; --y: 0px; }
+.can-spray { left: calc((var(--dock) - 40px) / 2 + 112px + 40px + 14px); }
+
+/* after the spray can is hidden: a small tab at the edge brings it back */
+.dock-reopen {
+  position: fixed; z-index: 20; left: 0; bottom: max(22px, env(safe-area-inset-bottom));
+  display: inline-flex; align-items: center; gap: .4rem;
+  min-height: 44px; padding: 0 .9rem 0 max(.7rem, env(safe-area-inset-left));
+  font: inherit; font-size: .9rem; color: var(--graphite);
+  background: var(--coldpress); border: 1.5px solid var(--graphite); border-left: 0; border-radius: 0 999px 999px 0;
+  box-shadow: 0 8px 14px -8px rgba(0, 0, 0, .6);
+  cursor: pointer; touch-action: manipulation;
+}
+.dock-reopen[hidden] { display: none; }
+.dock-reopen img { width: 26px; height: 26px; }
 
 @media (prefers-reduced-motion: reduce) {
   .spray { animation: fade 200ms ease both; transform: rotate(var(--r)); }
   .can, .can-spray { transform: translate(var(--x, 0), var(--y, 0)); transition: opacity 150ms ease; }
   .cherub-dock.is-open .can { transition-delay: 0ms; }
-  .cherub, .cherub-halo { transition: none; }
+  .cherub { transition: none; }
 }
 @media (max-width: 760px) {
   .hero-copy, .contact-copy { padding: 1.4rem 1.1rem; }
   .hero-copy .hero-lede { font-size: 1.32rem; }   /* each phrase fits in two even lines */
-  .cherub { width: 56px; height: 56px; }
-  .cherub svg { width: 46px; }
+  .cherub-dock { --dock: 92px; }
 }
 
 /* ==========================================================

@@ -115,9 +115,17 @@
     document.addEventListener('pointerdown', function (e) {
       if (dock.classList.contains('is-open') && !dock.contains(e.target)) setOpen(false);
     });
+    // hide it if it's in the way; a small tab at the edge brings it back
+    var reopen = document.querySelector('[data-dock-reopen]');
     dock.querySelector('.cherub-close').addEventListener('click', function () {
       setOpen(false);
-      dock.hidden = true;          // back on the next visit; spraying keeps the last ink
+      dock.hidden = true;          // spraying keeps the last ink
+      if (reopen) { reopen.hidden = false; reopen.focus({ preventScroll: true }); }
+    });
+    if (reopen) reopen.addEventListener('click', function () {
+      reopen.hidden = true;
+      dock.hidden = false;
+      cherub.focus({ preventScroll: true });
     });
   })();
 
