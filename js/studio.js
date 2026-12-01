@@ -34,7 +34,15 @@
       requestAnimationFrame(function () { ticking = false; paint(); });
     }, { passive: true });
 
-    Promise.all([decode('img/portrait-line.webp'), decode('img/portrait-color.webp')]).then(function () {
+    // start the draw-in once the drawing is actually on screen (on phones it sits below the name)
+    function inView() {
+      return new Promise(function (ok) {
+        if (!('IntersectionObserver' in window)) return ok();
+        var io = new IntersectionObserver(function (en) { if (en[0].isIntersecting) { io.disconnect(); ok(); } }, { threshold: .35 });
+        io.observe(sheet);
+      });
+    }
+    Promise.all([decode('img/portrait-line.webp'), decode('img/portrait-color.webp'), inView()]).then(function () {
       // if the page opened already scrolled (reload mid-page), skip the lesson
       if (progress() >= 1) { dropped = true; paint(); sheet.classList.add('is-noted'); return; }
       portrait.classList.add('is-drawing');
@@ -861,25 +869,22 @@
   });
 })();
 
-/* LOGO MENU: tap the glowing CG logo and the section links slide out to its right */
+/* LOGO MENU: the section links start out showing; tap the glowing CG logo to tuck them away or slide them back out.
+   Tucked away, a pencil note says "menu" so it can always be found again. */
 (function () {
   var head = document.querySelector('.masthead');
   var btn = document.querySelector('[data-menu-toggle]');
   var nav = document.getElementById('site-nav');
   if (!head || !btn || !nav) return;
-  head.classList.add('has-menu');
-  nav.inert = true;
+  head.classList.add('has-menu', 'is-open');   // open on arrival, with no slide
+  btn.setAttribute('aria-expanded', 'true');
   function set(open) {
     head.classList.toggle('is-open', open);
     btn.setAttribute('aria-expanded', String(open));
     nav.inert = !open;
   }
   btn.addEventListener('click', function () { set(btn.getAttribute('aria-expanded') !== 'true'); });
-  nav.addEventListener('click', function (e) { if (e.target.closest('a')) set(false); });   // a section was picked
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && head.classList.contains('is-open')) { set(false); btn.focus(); }
-  });
-  document.addEventListener('pointerdown', function (e) {
-    if (head.classList.contains('is-open') && !head.contains(e.target)) set(false);   // tap anywhere else to tuck it away
+  nav.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { set(false); btn.focus(); }
   });
 })();

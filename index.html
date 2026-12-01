@@ -15,7 +15,7 @@
 <link rel="icon" type="image/png" sizes="48x48" href="img/favicon-48.png">
 <link rel="icon" type="image/png" sizes="512x512" href="img/favicon-512.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
-<link rel="stylesheet" href="css/studio.css?v=2026-11-30g">
+<link rel="stylesheet" href="css/studio.css?v=2026-11-30h">
 </head>
 <body>
 <div class="spray-layer" aria-hidden="true"></div>
@@ -25,6 +25,7 @@
   <!-- the CG logo, a glowing sticker on the brick; tap it and the menu slides out to its right -->
   <button class="brand" type="button" aria-expanded="false" aria-controls="site-nav" data-menu-toggle>
     <img src="img/logo.png" width="256" height="256" alt=""><span class="sr-only">Cameron Glenn: menu</span>
+    <span class="brand-cue" aria-hidden="true"><svg viewBox="0 0 40 20" focusable="false"><path d="M38 12C28 4 16 4 4 10M4 10l7-5M4 10l8 3"/></svg>menu</span>
   </button>
   <nav id="site-nav" class="site-nav" aria-label="Sections">
     <ul>
@@ -886,6 +887,7 @@
           <span class="card-photo"><img src="img/headshot.webp" width="800" height="1000" loading="lazy" alt="Photo of Cameron Glenn smiling, in a blue polo shirt"></span>
           <h3 class="card-name">Cameron Glenn</h3>
           <p class="card-lede">I run the research, design the system, then build the working prototype. My full stack skill set improves my ability to deliver results grounded in user feedback.</p>
+          <p class="card-links"><a class="card-link" href="resume/Cameron-Glenn-Resume.pdf" download>Download résumé (PDF)</a><a class="card-link" href="https://www.linkedin.com/in/cameron-glenn-20a47830a/" rel="noopener">LinkedIn</a></p>
         </article>
         <article class="card" style="--tilt:.8deg">
           <h3>Education</h3>
@@ -933,6 +935,19 @@
 
   <!-- CONTACT: leave a mark -->
   <section id="contact" class="contact" aria-labelledby="contact-h">
+    <div class="contact-copy">
+      <h2 id="contact-h" class="section-title">Contact</h2>
+      <p class="contact-lede">Let's talk. Or leave a mark first: doodle something. Nothing you draw is saved or sent.</p>
+      <a class="contact-cta" href="mailto:camglenn@yahoo.com">Email me</a>
+      <dl class="contact-list">
+        <div><dt>Email</dt><dd><a href="mailto:camglenn@yahoo.com">camglenn@yahoo.com</a></dd></div>
+        <div><dt>Phone</dt><dd><a href="tel:+19033931165">903.393.1165</a></dd></div>
+        <div><dt>LinkedIn</dt><dd><a href="https://www.linkedin.com/in/cameron-glenn-20a47830a/" rel="noopener">cameron-glenn</a></dd></div>
+        <div><dt>Behance</dt><dd><a href="https://behance.net/cameronglenn6" rel="noopener">cameronglenn6</a></dd></div>
+        <div><dt>Résumé</dt><dd><a href="resume/Cameron-Glenn-Resume.pdf" download>Download the PDF</a></dd></div>
+        <div><dt>Based in</dt><dd>Beaumont, Texas</dd></div>
+      </dl>
+    </div>
     <div class="doodle">
       <div class="sheet doodle-sheet">
         <canvas class="doodle-canvas" data-doodle role="img"
@@ -951,18 +966,6 @@
         <button class="tool-btn" type="button" data-clear>Clear</button>
       </div>
       <p class="note note--doodle">Leave a mark. It stays on your screen.</p>
-    </div>
-
-    <div class="contact-copy">
-      <h2 id="contact-h" class="section-title">Leave a mark</h2>
-      <p class="contact-lede">Doodle something, then send me a note. Nothing you draw is saved or sent.</p>
-      <a class="contact-cta" href="mailto:camglenn@yahoo.com">Email me</a>
-      <dl class="contact-list">
-        <div><dt>Email</dt><dd><a href="mailto:camglenn@yahoo.com">camglenn@yahoo.com</a></dd></div>
-        <div><dt>Phone</dt><dd><a href="tel:+19033931165">903.393.1165</a></dd></div>
-        <div><dt>Elsewhere</dt><dd><a href="https://behance.net/cameronglenn6" rel="noopener">behance.net/cameronglenn6</a></dd></div>
-        <div><dt>Based in</dt><dd>Beaumont, Texas</dd></div>
-      </dl>
     </div>
   </section>
 </main>
@@ -1010,7 +1013,7 @@
   <figure><img alt=""><figcaption></figcaption></figure>
 </dialog>
 
-<script src="js/studio.js?v=2026-11-30g" defer></script>
-<script src="js/series.js?v=2026-11-30g" defer></script>
+<script src="js/studio.js?v=2026-11-30h" defer></script>
+<script src="js/series.js?v=2026-11-30h" defer></script>
 </body>
 </html>

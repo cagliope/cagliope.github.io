@@ -113,6 +113,19 @@ a { color: var(--ultramarine); text-underline-offset: .18em; text-decoration-thi
 .brand[aria-expanded="true"] { transform: rotate(0deg); }
 @media (prefers-reduced-motion: reduce) { .brand { transition: none; } .brand::before { animation: none; } }
 
+/* when the menu is tucked away, a pencil note beside the logo says where it went */
+.brand-cue {
+  position: absolute; left: 100%; top: 50%; margin-left: .55rem;
+  display: flex; align-items: center; gap: .2rem;
+  font-family: var(--f-hand); font-size: 1.35rem; color: #FBF9F4; white-space: nowrap;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .6);
+  transform: translateY(-50%) rotate(6deg);   /* undoes the logo's tilt, plus a little */
+  opacity: 0; transition: opacity 160ms ease;
+  pointer-events: none;
+}
+.brand-cue svg { width: 30px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .6)); }
+.masthead.has-menu:not(.is-open) .brand-cue { opacity: 1; transition-delay: 120ms; }
+
 /* the menu tucks in behind the logo and slides out to its right (only once the script is running) */
 .masthead.has-menu .site-nav {
   clip-path: inset(-24px -24px -24px -24px);
@@ -357,8 +370,8 @@ a { color: var(--ultramarine); text-underline-offset: .18em; text-decoration-thi
     gap: 2.75rem;
     padding-top: .5rem;
   }
-  /* the drawing leads on a phone too: it sits above the name so the draw-in is seen */
-  .hero-sheet { order: -1; width: min(64vw, 300px); justify-self: end; margin: 1.25rem 5vw 5.5rem 0; }
+  /* on a phone the name, title and seal come first; the drawing follows (it draws itself in when it scrolls into view) */
+  .hero-sheet { width: min(64vw, 300px); justify-self: end; margin: 0 5vw 5.5rem 0; }
   .note--hero { left: -2.5rem; }
   .note--hero .note-text { max-width: 11rem; }
   .sticker-draw, .sticker-photo { padding: 10px; }
@@ -1081,6 +1094,18 @@ html:not(.js) .stage-bar { display: none; }
 .card--lead { padding-top: 1.75rem; }
 .card--lead .card-name { font-size: clamp(1.8rem, 2.6vw, 2.3rem); margin-bottom: .6rem; }
 .card--lead .card-lede { font-size: 1.1rem; }
+/* the two things recruiters reach for: the résumé and LinkedIn */
+.card-links { display: flex; flex-wrap: wrap; gap: .6rem; margin: 1rem 0 0; }
+.card-link {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 1rem;
+  border: 1.5px solid var(--graphite); border-radius: 999px;
+  color: var(--graphite); text-decoration: none; font-size: .95rem;
+  transition: transform 120ms var(--ease-out);
+}
+.card-link:first-child { background: var(--graphite); color: #FBF9F4; }
+@media (hover: hover) and (pointer: fine) { .card-link:hover { text-decoration: underline; text-underline-offset: .2em; } }
+.card-link:active { transform: scale(.97); }
+@media (prefers-reduced-motion: reduce) { .card-link { transition: none; } }
 
 .cv-row { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem 1rem; padding: .55rem 0; border-top: 1px solid rgba(43, 42, 40, .14); font-size: 1rem; }
 .cv-row:first-of-type { border-top: 0; padding-top: 0; }
@@ -1122,7 +1147,7 @@ html:not(.js) .stage-bar { display: none; }
 .contact {
   max-width: 1440px; margin: 0 auto;
   padding: clamp(4rem, 10vh, 7rem) var(--gutter) clamp(4rem, 10vh, 6rem);
-  display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
+  display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);   /* how to reach me first, the doodle second */
   gap: clamp(2.5rem, 6vw, 6rem); align-items: center;
 }
 .doodle { display: grid; gap: 1rem; justify-items: start; }
