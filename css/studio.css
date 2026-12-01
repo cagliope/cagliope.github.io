@@ -22,9 +22,9 @@
   --tape: rgba(227, 211, 166, .86);
   --cork: #B98B5B;
 
-  --f-display: "Young Serif", "Iowan Old Style", Georgia, serif;
+  --f-display: "Bricolage Grotesque", "Arial Narrow", "Helvetica Neue", sans-serif;   /* poster grotesque: weight and width are set per tier at the end of this file */
   --f-text: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", system-ui, sans-serif;
-  --f-hand: "Kalam", "Segoe Print", cursive;
+  --f-hand: "Gochi Hand", "Segoe Print", cursive;
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
@@ -126,26 +126,49 @@ a { color: var(--ultramarine); text-underline-offset: .18em; text-decoration-thi
 .brand-cue svg { width: 30px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .6)); }
 .masthead.has-menu:not(.is-open) .brand-cue { opacity: 1; transition-delay: 120ms; }
 
-/* the menu tucks in behind the logo and slides out to its right (only once the script is running) */
-.masthead.has-menu .site-nav {
-  clip-path: inset(-24px -24px -24px -24px);
-  transition: clip-path 300ms var(--ease-out), transform 300ms var(--ease-out), opacity 160ms ease, visibility 0s;
+/* the menu: four strips of masking tape stuck along the top of the wall, in one straight row,
+   spread from the logo to about where the portrait ends */
+.site-nav { flex: 1 1 auto; max-width: 1180px; }
+.masthead ul {
+  list-style: none; margin: 0; padding: 0;
+  display: flex; justify-content: space-between; align-items: center; gap: .75rem clamp(1rem, 3vw, 3rem);
 }
-.masthead.has-menu:not(.is-open) .site-nav {
-  clip-path: inset(-24px 100% -24px -24px); opacity: 0; transform: translateX(-24px); visibility: hidden;
-  transition: clip-path 200ms ease, transform 200ms ease, opacity 160ms ease 40ms, visibility 0s linear 200ms;
-}
-@media (prefers-reduced-motion: reduce) {
-  .masthead.has-menu .site-nav, .masthead.has-menu:not(.is-open) .site-nav { transform: none; clip-path: none; transition: opacity 150ms ease, visibility 0s linear 150ms; }
-  .masthead.has-menu.is-open .site-nav { transition: opacity 150ms ease, visibility 0s; }
-}
-.masthead ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .25rem 1.4rem; }
+.masthead li { --i: 0; --tilt: -1.6deg; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .35)); }   /* the shadow sits on the li: the tape's torn clip would cut it off */
+.masthead li:nth-child(2) { --i: 1; --tilt: 1.2deg; }
+.masthead li:nth-child(3) { --i: 2; --tilt: -.8deg; }
+.masthead li:nth-child(4) { --i: 3; --tilt: 1.8deg; }
 .masthead a {
-  display: inline-block; padding: .55rem 0; /* 44px-ish touch height */
-  color: var(--graphite); text-decoration: none; font-size: 1rem;
+  display: inline-flex; align-items: center; min-height: 48px;
+  padding: .35rem clamp(1.1rem, 2vw, 1.8rem);
+  font-family: var(--f-hand); font-size: clamp(1.1rem, 1.5vw, 1.4rem); line-height: 1.1; white-space: nowrap;
+  color: var(--graphite); text-decoration: none;
+  background: #EADFBE linear-gradient(180deg, rgba(255, 255, 255, .28), rgba(255, 255, 255, 0) 45%, rgba(0, 0, 0, .05));
+  clip-path: polygon(2% 10%, 6% 0, 12% 8%, 100% 3%, 97% 25%, 100% 48%, 96% 72%, 100% 92%, 94% 100%, 0 96%, 4% 72%, 0 50%, 4% 28%);   /* torn at both ends */
+  transform: rotate(var(--tilt));
+  transition: transform 160ms var(--ease-out);
 }
 @media (hover: hover) and (pointer: fine) {
-  .masthead a:hover { text-decoration: underline; text-decoration-color: var(--red-pencil); }
+  .masthead a:hover { transform: rotate(0deg) translateY(-2px); text-decoration: underline; text-decoration-color: var(--red-pencil); text-decoration-thickness: 2px; text-underline-offset: .18em; }
+}
+.masthead a:active { transform: rotate(0deg) scale(.97); }
+/* the torn edge would clip a focus ring on the link, so the ring goes on the strip's holder */
+.masthead a:focus-visible { outline: none; text-decoration: underline; text-decoration-thickness: 2px; }
+.masthead li:has(a:focus-visible) { outline: 3px solid var(--ultramarine); outline-offset: 4px; border-radius: 4px; }
+
+/* tucking it away: the strips peel back toward the logo, last one first; laying them out again goes first one first */
+.masthead.has-menu .site-nav { transition: visibility 0s; }
+.masthead.has-menu:not(.is-open) .site-nav { visibility: hidden; transition: visibility 0s linear 320ms; }
+.masthead.has-menu li {
+  transform-origin: 0 50%;
+  transition: transform 320ms var(--ease-out) calc(var(--i) * 55ms), opacity 200ms ease calc(var(--i) * 55ms);
+}
+.masthead.has-menu:not(.is-open) li {
+  opacity: 0; transform: translateX(calc(-32px - var(--i) * 28px)) scaleX(.55);
+  transition: transform 200ms ease calc((3 - var(--i)) * 35ms), opacity 160ms ease calc((3 - var(--i)) * 35ms);
+}
+@media (prefers-reduced-motion: reduce) {
+  .masthead a, .masthead.has-menu li, .masthead.has-menu:not(.is-open) li { transform: none; transition: opacity 150ms ease; }
+  .masthead a { transform: rotate(var(--tilt)); }
 }
 
 /* ---------- reusable: paper sheet with masking tape ---------- */
@@ -378,6 +401,10 @@ a { color: var(--ultramarine); text-underline-offset: .18em; text-decoration-thi
   .sticker-quote { font-size: 1rem; }
   .hero { padding-bottom: 5rem; }
   .masthead { gap: .75rem; }
+  .site-nav { min-width: 0; }
+  .brand { width: 72px; }
+  .masthead ul { flex-wrap: wrap; justify-content: flex-start; gap: .5rem; }   /* strips wrap to the space beside the logo, two a row on most phones */
+  .masthead a { min-height: 44px; padding: .2rem .6rem; font-size: .88rem; }
 }
 
 /* ==========================================================
@@ -1338,7 +1365,6 @@ body { cursor: crosshair; }   /* the real cursor stays; it just reads as "you ca
 }
 .hero-hint { margin: 1rem 0 0; padding-top: .9rem; border-top: 1px dashed rgba(43, 42, 40, .3); font-size: .95rem; }
 
-.masthead ul { padding: .1rem 1.1rem; background: var(--coldpress); box-shadow: 0 8px 14px -8px rgba(0, 0, 0, .5); transform: rotate(.4deg); }
 .note--hero, .note--doodle { padding: .25rem .7rem .35rem; background: var(--coldpress); box-shadow: 0 6px 10px -6px rgba(0, 0, 0, .5); }
 .doodle-tools { padding: .35rem .6rem; background: var(--coldpress); box-shadow: 0 8px 14px -8px rgba(0, 0, 0, .5); cursor: auto; }
 .site-foot { width: calc(100% - 2 * var(--wall)); max-width: 1500px; margin: clamp(2rem, 5vh, 3rem) auto 0; background: var(--newsprint) var(--fibre); border-top: 0; }
@@ -1493,3 +1519,22 @@ body { cursor: crosshair; }   /* the real cursor stays; it just reads as "you ca
 .series-thumbs img { width: 100%; aspect-ratio: 1; object-fit: contain; margin-bottom: 4px; }
 .series-thumbs [aria-current="true"] { border-color: var(--graphite); }
 .series-credit { margin: 1rem 0 0; font-size: .9rem; }
+
+/* ==========================================================
+   TYPE: Bricolage Grotesque, set like a screen-printed poster.
+   Heavy and condensed only for titles; each step down gets lighter and wider,
+   so the long lines stay calm. Body text stays Atkinson Hyperlegible Next.
+   ========================================================== */
+.section-title, .spread .section-title, .cherubs-title, .series-head h4, .intro-title, .card--lead .card-name {
+  font-weight: 780; font-stretch: 78%; letter-spacing: -.005em;
+}
+.bb-brand { font-weight: 780; font-stretch: 78%; }
+.beat h3, .card h3, .print h4, .outcome h4, .series-slide h4 {
+  font-weight: 680; font-stretch: 85%;
+}
+.hero-lede, .swatch-name, .rinse-text, .beat-quote, .proto-link, .contact-cta, .doodle-empty {
+  font-weight: 600; font-stretch: 92%;
+}
+/* Gochi Hand draws narrower and lighter than a typical marker hand, so every handwritten line
+   is scaled up a step (lowercase height about 0.56 of the font size) */
+.brand-cue, .masthead a, .note, .sticker-quote, .rinse-kicker, .mini-back, .mini-tip, .intro-close { font-size-adjust: .56; }
