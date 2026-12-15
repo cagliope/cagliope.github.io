@@ -686,7 +686,7 @@
    - the small palette: follows you through the projects, marks where you are */
 (function () {
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
-  var ids = ['second-nature', 'echoes', 'flourish', 'animazed', 'visual'];
+  var ids = ['second-nature', 'cats-limited', 'flourish', 'animazed', 'visual'];
   var KEY = 'cg-used-paint';
   var used = [];
   try { used = JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { used = []; }
@@ -888,3 +888,11 @@
     if (e.key === 'Escape') { set(false); btn.focus(); }
   });
 })();
+
+/* DEEP LINKS: images above a section load after the browser jumps to #hash and push the target down.
+   Once the page has loaded, line the target up again. */
+window.addEventListener('load', function () {
+  var id = decodeURIComponent(location.hash.slice(1));
+  var el = id && document.getElementById(id);
+  if (el) el.scrollIntoView({ block: 'start', behavior: 'auto' });
+});
