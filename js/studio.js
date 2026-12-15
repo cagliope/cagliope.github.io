@@ -123,6 +123,17 @@
     document.addEventListener('pointerdown', function (e) {
       if (dock.classList.contains('is-open') && !dock.contains(e.target)) setOpen(false);
     });
+    // on a phone, slide the can out of the text while you read down; scrolling up brings it back
+    var lastY = window.scrollY, narrow = window.matchMedia('(max-width: 760px)');
+    window.addEventListener('scroll', function () {
+      var y = window.scrollY, down = y > lastY + 4, up = y < lastY - 4;
+      if (down || up) lastY = y;
+      if (!narrow.matches || dock.classList.contains('is-open')) { dock.classList.remove('is-tucked'); return; }
+      if (down && y > window.innerHeight * 0.6) dock.classList.add('is-tucked');
+      else if (up) dock.classList.remove('is-tucked');
+    }, { passive: true });
+    dock.addEventListener('focusin', function () { dock.classList.remove('is-tucked'); });
+
     // hide it if it's in the way; a small tab at the edge brings it back
     var reopen = document.querySelector('[data-dock-reopen]');
     dock.querySelector('.cherub-close').addEventListener('click', function () {

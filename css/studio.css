@@ -1435,6 +1435,10 @@ body { cursor: crosshair; }   /* the real cursor stays; it just reads as "you ca
 .can:nth-child(5) { --x: 112px; --y: 0px; }
 .can-spray { left: calc((var(--dock) - 40px) / 2 + 112px + 40px + 14px); }
 
+/* on a phone, tucked off the left edge while reading down (set in studio.js) */
+.cherub-dock { transition: transform 240ms var(--ease-out), opacity 200ms ease; }
+.cherub-dock.is-tucked { transform: translateX(-110%); opacity: 0; pointer-events: none; }
+
 /* after the spray can is hidden: a small tab at the edge brings it back */
 .dock-reopen {
   position: fixed; z-index: 20; left: 0; bottom: max(22px, env(safe-area-inset-bottom));
@@ -1453,6 +1457,7 @@ body { cursor: crosshair; }   /* the real cursor stays; it just reads as "you ca
   .can, .can-spray { transform: translate(var(--x, 0), var(--y, 0)); transition: opacity 150ms ease; }
   .cherub-dock.is-open .can { transition-delay: 0ms; }
   .cherub { transition: none; }
+  .cherub-dock { transition: opacity 150ms ease; }
 }
 @media (max-width: 760px) {
   .hero-label, .contact-copy { padding: 1.4rem 1.1rem; }
